@@ -18,6 +18,8 @@ function assets(platform) {
   return load(path.join(root, "src/services/assetService.ts"));
 }
 const web = assets("h5"), native = assets("mp-weixin");
+const legacyRoot = "cloud://cloud1-d5gbtry8n16a02de8.636c-cloud1-d5gbtry8n16a02de8-1459600856/apps/cartown-english/source-assets";
+assert.equal(native.highResolutionAsset(`${legacyRoot}/books-original/cat/cover.jpg`), native.highResolutionAsset("/static/books/cat/cover.jpg"));
 let checked = 0;
 for (const group of ["books", "topic-icons", "cartown-logos"]) {
   const originalRoot = path.join(root, "docs/source-assets", group + "-original");
@@ -31,7 +33,7 @@ for (const group of ["books", "topic-icons", "cartown-logos"]) {
       const url = `/static/${group}/${relative}`;
       assert.equal(web.highResolutionAsset(request), url);
       assert.equal(web.highResolutionAsset(url), url, "Repeated resolution keeps the web image URL");
-      assert.match(native.highResolutionAsset(request), /^cloud:\/\//, "Native images retain CloudBase resolution");
+      assert.match(native.highResolutionAsset(request), /^https:\/\/7275-run-ride-env-d1gliznpvc4790921-1301075625\.tcb\.qcloud\.la\/apps\/cartown-english\/source-assets\//, "Native teaching images use the verified runride public bucket");
       checked++;
     }
   }
@@ -43,17 +45,24 @@ for (const source of ["/pkg-reading/static/word-pictures/excavator.jpg", "/stati
 }
 let audioChecked = 0;
 const audioRoot = path.join(root, "docs/source-assets/audio-original");
+const originalCloudRoot = native.highResolutionAsset("/static/books/cat/cover.jpg").split("/books-original/")[0];
 function checkAudio(directory) {
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
     const file = path.join(directory, entry.name);
     if (entry.isDirectory()) { checkAudio(file); continue; }
     if (!/\.(mp3|wav)$/i.test(entry.name)) continue;
     const relative = path.relative(audioRoot, file).split(path.sep).join("/");
-    const url = `/static/audio/${relative}`;
-    const request = url.replace(/\.wav$/i, ".mp3");
-    assert.equal(web.highResolutionAsset(request), url, "Browser audio uses its served original");
-    assert.equal(web.highResolutionAsset(url), url, "Audio resolution is idempotent");
-    assert.match(native.highResolutionAsset(request), /^cloud:\/\//, "Mini-program audio retains CloudBase originals");
+    const request = `/static/audio/${relative.replace(/\.wav$/i, ".mp3")}`;
+    const url = relative.startsWith("phrases/")
+      ? request.replace("/static/audio/", "/pkg-phrases/static/audio/")
+      : request.replace("/static/audio/", "/pkg-speaking/static/audio/library/");
+    assert.ok(fs.existsSync(path.join(root, "src", url)), url);
+    for (const platform of [web, native]) {
+      assert.equal(platform.highResolutionAsset(request), url, "Both platforms use the bundled pronunciation");
+      assert.equal(platform.highResolutionAsset(url), url, "Audio resolution is idempotent");
+      assert.equal(platform.highResolutionAsset(`${originalCloudRoot}/audio-original/${relative}`), url, "Saved CloudBase lesson URLs use the new audio");
+      assert.equal(platform.highResolutionAsset(`${legacyRoot}/audio-original/${relative}`), url, "Pre-migration saved audio remains bundled and playable");
+    }
     audioChecked++;
   }
 }
@@ -63,5 +72,5 @@ for (const source of ["/pkg-cars/static/audio/car-models/tesla.mp3", "/pkg-space
   assert.equal(web.highResolutionAsset(source), source);
   assert.equal(native.highResolutionAsset(source), source);
 }
-console.log(`Audio routing checks passed: ${audioChecked} served originals, native CloudBase and bundled audio preservation.`);
-console.log(`Image routing checks passed: ${checked} web originals, idempotent URLs, bundled images and native CloudBase preservation.`);
+console.log(`Audio routing checks passed: ${audioChecked} legacy lesson URLs map to the same bundled pronunciations on both platforms.`);
+console.log(`Image routing checks passed: ${checked} web originals, idempotent URLs, bundled images, runride image domain and legacy image/audio migration.`);

@@ -24,10 +24,10 @@ for (const [group, expected] of Object.entries(requiredGroups)) {
 const storyAudioFolders = ["apple", "bear", "cat", "city-bus", "digger", "fire-truck", "jump", "mom", "red-car"];
 for (const folder of storyAudioFolders) {
   for (let page = 1; page <= 5; page += 1) {
-    const pageName = "page" + String(page).padStart(2, "0") + ".wav";
+    const pageName = "page" + String(page).padStart(2, "0") + ".mp3";
     await requireFile(
-      path.join(assetRoot, "audio-original", folder, pageName),
-      "Missing original story audio: " + folder + " page " + page
+      path.join(sourceRoot, "pkg-speaking", "static", "audio", "library", folder, pageName),
+      "Missing packaged story audio: " + folder + " page " + page
     );
   }
 }
@@ -97,14 +97,14 @@ for (const country of countries) {
   );
 }
 
-const phraseDirectory = path.join(assetRoot, "audio-original", "phrases");
+const phraseDirectory = path.join(sourceRoot, "pkg-phrases", "static", "audio", "phrases");
 const phraseFiles = (await readdir(phraseDirectory)).filter((fileName) => fileName.endsWith(".mp3"));
 if (phraseFiles.length !== 263) {
-  errors.push("Expected 263 original phrase audio files, found " + phraseFiles.length + ".");
+  errors.push("Expected 263 packaged phrase audio files, found " + phraseFiles.length + ".");
 }
 for (const fileName of phraseFiles) {
   const details = await stat(path.join(phraseDirectory, fileName));
-  if (details.size < 1024) errors.push("Original phrase audio is empty or invalid: " + fileName);
+  if (details.size < 1024) errors.push("Packaged phrase audio is empty or invalid: " + fileName);
 }
 
 const packagedBookPhraseFiles = [
@@ -186,10 +186,12 @@ for (const file of (await walk(adventureDirectory)).filter(file => /\.(vue|ts|sc
 }
 
 const cloudConfig = await readFile(path.join(sourceRoot, "config", "cloud.ts"), "utf8");
-if (!cloudConfig.includes("cloud1-d5gbtry8n16a02de8")) {
+const configuredEnv = /export const CLOUD_ENV_ID = "([a-z0-9-]+)"/.exec(cloudConfig)?.[1];
+const configuredBucket = /export const CLOUD_STORAGE_BUCKET = "([a-z0-9-]+)"/.exec(cloudConfig)?.[1];
+if (!configuredEnv || /your-|placeholder/.test(configuredEnv)) {
   errors.push("CloudBase environment ID is not configured for the selected environment.");
 }
-if (!cloudConfig.includes("636c-cloud1-d5gbtry8n16a02de8-1459600856")) {
+if (!configuredBucket || !configuredEnv || !configuredBucket.includes(configuredEnv) || !/-\d+$/.test(configuredBucket)) {
   errors.push("CloudBase storage bucket is not configured.");
 }
 

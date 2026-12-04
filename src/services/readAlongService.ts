@@ -14,6 +14,7 @@ const clean = (value: unknown, max: number) => typeof value === 'string' ? value
 export function isReadAlongAudio(value: string): boolean {
   if (/^\/(?:pkg-(?:cars|learning|reading|music|space|adventure|speaking)\/)?static\/audio\/[a-zA-Z0-9/_-]+\.(mp3|wav)$/.test(value)) return true;
   if (/^\/pkg-learning\/static\/playground-audio\/[a-zA-Z0-9_-]+\.mp3$/.test(value)) return true;
+  if (/^\/pkg-phrases\/static\/audio\/phrases\/[a-f0-9]{8}\.mp3$/.test(value)) return true;
   return isCloudAsset(value) && /\/source-assets\/audio-original\/[a-zA-Z0-9/_-]+\.(mp3|wav)$/.test(value);
 }
 export function isReadingReturnUrl(value: string): boolean {

@@ -5,6 +5,15 @@
       <button role="button" class="star-pocket" aria-label="查看我的车库" @tap="goGarage"><text class="star-pocket__value">★ {{ progress.stars }}</text><text class="star-pocket__label">我的车库 ›</text></button>
     </view>
 
+    <button role="button" class="buddy-entry" @tap="openDestination('/pkg-buddy/index/index')">
+      <text class="buddy-entry__icon" aria-hidden="true">💬</text>
+      <view class="buddy-entry__copy">
+        <text class="buddy-entry__title">英语小搭档</text>
+        <text class="buddy-entry__note">开口聊一聊 · 听故事 · 猜单词</text>
+      </view>
+      <text class="buddy-entry__arrow" aria-hidden="true">›</text>
+    </button>
+
     <view class="today-trip">
       <view class="today-trip__heading"><text class="today-trip__tag">今天的小旅程</text><text class="today-trip__progress">{{ finishedSteps }} / 3 个小活动</text></view>
       <view class="today-trip__body"><view class="today-trip__copy"><text class="today-trip__title">{{ primaryTitle }}</text><text class="today-trip__note">{{ primaryNote }}</text></view><image class="today-trip__car" src="/static/ui/home-red-car.png" mode="aspectFit" /></view>
@@ -30,6 +39,7 @@
     <view class="section-head home-section-head"><text class="section-title">一起陪玩</text><text class="section-caption">声音与小纪念</text></view>
     <view class="family-tools">
       <button role="button" class="tool-row" @tap="openDestination('/pkg-speech/index/index')"><text class="tool-row__icon tool-row__icon--voice">●</text><view class="tool-row__copy"><text class="tool-row__title">小小演说家 · 4–5 岁</text><text class="tool-row__note">每天一分钟 · 中英各 10 篇 · 先听后录</text></view><text class="tool-row__arrow">›</text></button>
+      <button role="button" class="tool-row" @tap="openDestination('/pkg-buddy/story-recorder/index')"><text class="tool-row__icon tool-row__icon--voice">●</text><view class="tool-row__copy"><text class="tool-row__title">故事录音机</text><text class="tool-row__note">录下自己的故事 · 整理成文字 · 留在本机</text></view><text class="tool-row__arrow">›</text></button>
       <button role="button" class="tool-row" @tap="openDestination('/pkg-family/listen/index')"><text class="tool-row__icon tool-row__icon--music">☾</text><view class="tool-row__copy"><text class="tool-row__title">故事陪听室</text><text class="tool-row__note">故事儿歌排好队 · 定时停止与续听</text></view><text class="tool-row__arrow">›</text></button>
       <button role="button" class="tool-row" @tap="openDestination('/pkg-family/routines/index')"><text class="tool-row__icon tool-row__icon--family">☀</text><view class="tool-row__copy"><text class="tool-row__title">生活里的英语</text><text class="tool-row__note">刷牙、穿衣、收玩具 · 一句话一个动作</text></view><text class="tool-row__arrow">›</text></button>
       <button role="button" class="tool-row" @tap="openChants"><text class="tool-row__icon tool-row__icon--music">♫</text><view class="tool-row__copy"><text class="tool-row__title">儿歌电台</text><text class="tool-row__note">听节奏，和孩子一起动一动</text></view><text class="tool-row__arrow">›</text></button>
@@ -98,6 +108,13 @@ function goGarage() { navigate({ url: "/pkg-cars/car-garage/index" }); }
 function goParent() { navigate({ url: "/pkg-user/parent/index" }, "reLaunch"); }
 </script>
 <style scoped lang="scss">
+.buddy-entry { display: flex; align-items: center; gap: 16rpx; width: 100%; min-height: 112rpx; padding: 16rpx 22rpx; margin: 0 0 20rpx; border: 1rpx solid #ead8bd; border-radius: 26rpx; background: #f8ead6; color: #4f3929; text-align: left; }
+.buddy-entry__icon { display: flex; flex: none; align-items: center; justify-content: center; width: 66rpx; height: 66rpx; border-radius: 18rpx; background: #fff9ed; font-size: 34rpx; }
+.buddy-entry__copy { flex: 1; min-width: 0; }
+.buddy-entry__title, .buddy-entry__note { display: block; line-height: 1.45; }
+.buddy-entry__title { font-size: 29rpx; font-weight: 900; }
+.buddy-entry__note { margin-top: 4rpx; font-size: 22rpx; color: #6f5540; }
+.buddy-entry__arrow { flex: none; font-size: 42rpx; }
 .home-page { background: #faf8f1; }
 .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 18rpx; margin: 5rpx 0 28rpx; }.brand-copy { min-width: 0; }.brand-row .section-kicker { font-size: 17rpx; letter-spacing: 2rpx; color: #867668; margin-bottom: 10rpx; }.brand-row .page-title { font-size: 38rpx; color: #314d44; }.greeting { display: block; font-size: 23rpx; line-height: 1.55; color: #756f62; margin-top: 12rpx; }
 .star-pocket { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: none; min-height: 44px; padding: 14rpx 18rpx; border-radius: 23rpx; background: #f4e8ca; color: #876937; }.star-pocket__value { font-size: 26rpx; font-weight: 900; line-height: 1.2; }.star-pocket__label { margin-top: 7rpx; font-size: 18rpx; line-height: 1.3; }

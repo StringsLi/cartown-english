@@ -1,14 +1,29 @@
 import {
   CLOUD_ENV_ID,
   CLOUD_STORAGE_BUCKET,
-  CLOUD_STORAGE_ROOT
+  CLOUD_STORAGE_ROOT,
+  CLOUD_PUBLIC_ASSET_BASE
 } from "@/config/cloud";
 
 const CLOUD_ASSET_ROOT = `${CLOUD_STORAGE_ROOT}/source-assets`;
 const CLOUD_FILE_PREFIX = `cloud://${CLOUD_ENV_ID}.${CLOUD_STORAGE_BUCKET}/`;
+const ORIGINAL_AUDIO_PREFIX = `${CLOUD_FILE_PREFIX}${CLOUD_ASSET_ROOT}/audio-original/`;
+const LEGACY_FILE_PREFIX = "cloud://cloud1-d5gbtry8n16a02de8.636c-cloud1-d5gbtry8n16a02de8-1459600856/";
+const LEGACY_ASSET_ROOT = `${LEGACY_FILE_PREFIX}${CLOUD_ASSET_ROOT}/`;
 
 export function highResolutionAsset(path: string): string {
-  if (!path || path.startsWith("cloud://") || /^https?:\/\//i.test(path)) {
+  if (!path) return path;
+  const spokenAudio = packagedAudioPath(path);
+  if (spokenAudio) return spokenAudio;
+  for (const prefix of [LEGACY_ASSET_ROOT, `${CLOUD_FILE_PREFIX}${CLOUD_ASSET_ROOT}/`]) {
+    if (path.startsWith(prefix)) {
+      const relative = path.slice(prefix.length);
+      if (/^(?:books|topic-icons|cartown-logos)-original\/[a-zA-Z0-9/_-]+\.(?:jpg|png)$/.test(relative)) {
+        return `${CLOUD_PUBLIC_ASSET_BASE}/${relative}`;
+      }
+    }
+  }
+  if (path.startsWith("cloud://") || /^https?:\/\//i.test(path)) {
     return path;
   }
 
@@ -18,15 +33,27 @@ export function highResolutionAsset(path: string): string {
   if (typeof window !== "undefined" && cloudPath && /\.(?:png|jpe?g|webp|svg)$/i.test(path)) {
     return `/static/${cloudPath.replace(/^(books|topic-icons|cartown-logos)-original\//, "$1/")}`;
   }
-  if (typeof window !== "undefined" && cloudPath?.startsWith("audio-original/")) {
-    return `/static/audio/${cloudPath.slice("audio-original/".length)}`;
-  }
   // #endif
-  return cloudPath ? `${CLOUD_FILE_PREFIX}${CLOUD_ASSET_ROOT}/${cloudPath}` : path;
+  return cloudPath ? `${CLOUD_PUBLIC_ASSET_BASE}/${cloudPath}` : path;
 }
 
 export function isCloudAsset(path: string): boolean {
-  return path.startsWith(CLOUD_FILE_PREFIX);
+  return path.startsWith(CLOUD_FILE_PREFIX) || path.startsWith(LEGACY_FILE_PREFIX);
+}
+
+function packagedAudioPath(path: string): string | undefined {
+  // Saved read-along sessions may still refer to the old CloudBase files.
+  const audioPrefix = [ORIGINAL_AUDIO_PREFIX, `${LEGACY_ASSET_ROOT}audio-original/`, `${CLOUD_PUBLIC_ASSET_BASE}/audio-original/`].find(prefix => path.startsWith(prefix));
+  const original = audioPrefix
+    ? path.slice(audioPrefix.length)
+    : path.replace(/^[\\/]+/, "").replace(/\\/g, "/").match(/^static\/audio\/(.+)$/)?.[1];
+  if (!original) return;
+  if (/^phrases\/[a-f0-9]{8}\.mp3$/i.test(original)) {
+    return `/pkg-phrases/static/audio/${original}`;
+  }
+  if (/^(?:words\/[a-z0-9-]+|[a-z-]+\/page\d{2})\.(?:wav|mp3)$/i.test(original)) {
+    return `/pkg-speaking/static/audio/library/${original.replace(/\.wav$/i, ".mp3")}`;
+  }
 }
 
 function originalAssetPath(path: string): string | null {
@@ -45,21 +72,6 @@ function originalAssetPath(path: string): string | null {
   const logoMatch = normalized.match(/^static\/cartown-logos\/([^/]+)\.(?:png|webp)$/i);
   if (logoMatch) {
     return `cartown-logos-original/${logoMatch[1]}.png`;
-  }
-
-  const phraseMatch = normalized.match(/^static\/audio\/phrases\/([^/]+)\.mp3$/i);
-  if (phraseMatch) {
-    return `audio-original/phrases/${phraseMatch[1]}.mp3`;
-  }
-
-  // Car model names are bundled MP3 files, not cloud-hosted WAV originals.
-  if (/^static\/audio\/car-models\/[^/]+\.mp3$/i.test(normalized)) {
-    return null;
-  }
-
-  const audioMatch = normalized.match(/^static\/audio\/([^/]+)\/([^/]+)\.(?:mp3|wav)$/i);
-  if (audioMatch) {
-    return `audio-original/${audioMatch[1]}/${audioMatch[2]}.wav`;
   }
 
   return null;
