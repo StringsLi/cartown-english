@@ -1,4 +1,4 @@
-import { CLOUD_ENV_ID } from "@/config/cloud";
+import { CLOUD_ENV_ID, CLOUD_PUBLIC_ASSET_BASE } from "@/config/cloud";
 
 interface WechatCloudApi {
   init(options: {
@@ -15,6 +15,8 @@ let initialized = false;
 
 export function initCloudEnvironment(): boolean {
   // #ifdef MP-WEIXIN
+  // Public teaching images use the bucket's HTTPS domain, with no shared database session.
+  if (CLOUD_PUBLIC_ASSET_BASE) return true;
   if (initialized) {
     return true;
   }

@@ -1,0 +1,142 @@
+{
+  "scenes": [
+    {
+      "id": "hello",
+      "title": "打个招呼",
+      "rounds": [
+        {
+          "prompt": { "id": "hello-today", "en": "Hi! How are you today?", "zh": "你好！你今天感觉怎么样？" },
+          "choices": [
+            {
+              "icon": "😊",
+              "answer": { "id": "feeling-happy", "en": "I am happy.", "zh": "我很开心。" },
+              "reply": { "id": "reply-happy", "en": "That makes me happy, too!", "zh": "听到你这么说，我也很开心！" }
+            },
+            {
+              "icon": "😴",
+              "answer": { "id": "feeling-sleepy", "en": "I am sleepy.", "zh": "我有点困。" },
+              "reply": { "id": "reply-sleepy", "en": "Let's take it slow today.", "zh": "那我们今天慢慢来吧。" }
+            }
+          ]
+        },
+        {
+          "prompt": { "id": "hello-play", "en": "What do you like to do?", "zh": "你喜欢做什么？" },
+          "choices": [
+            {
+              "icon": "🎨",
+              "answer": { "id": "like-drawing", "en": "I like to draw.", "zh": "我喜欢画画。" },
+              "reply": { "id": "reply-drawing", "en": "Fun! Let's draw a big car.", "zh": "真有趣！我们画一辆大汽车吧。" }
+            },
+            {
+              "icon": "🎵",
+              "answer": { "id": "like-singing", "en": "I like to sing.", "zh": "我喜欢唱歌。" },
+              "reply": { "id": "reply-singing", "en": "Me too! Let's sing together.", "zh": "我也喜欢！我们一起唱吧。" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fruit",
+      "title": "水果店",
+      "rounds": [
+        {
+          "prompt": { "id": "fruit-order", "en": "Welcome! What fruit would you like?", "zh": "欢迎光临！你想要什么水果？" },
+          "choices": [
+            {
+              "icon": "🍎",
+              "answer": { "id": "order-apple", "en": "An apple, please.", "zh": "请给我一个苹果。" },
+              "reply": { "id": "reply-apple", "en": "Here is a shiny red apple.", "zh": "给你一个亮亮的红苹果。" }
+            },
+            {
+              "icon": "🍌",
+              "answer": { "id": "order-banana", "en": "A banana, please.", "zh": "请给我一根香蕉。" },
+              "reply": { "id": "reply-banana", "en": "Here is a sweet yellow banana.", "zh": "给你一根甜甜的黄香蕉。" }
+            }
+          ]
+        },
+        {
+          "prompt": { "id": "fruit-bag", "en": "Would you like a bag?", "zh": "你需要一个袋子吗？" },
+          "choices": [
+            {
+              "icon": "🛍️",
+              "answer": { "id": "bag-yes", "en": "Yes, please.", "zh": "好的，谢谢。" },
+              "reply": { "id": "reply-bag", "en": "Here is your bag. See you soon!", "zh": "袋子给你。下次见！" }
+            },
+            {
+              "icon": "👋",
+              "answer": { "id": "bag-no", "en": "No, thank you.", "zh": "不用了，谢谢。" },
+              "reply": { "id": "reply-no-bag", "en": "All right. Enjoy your fruit!", "zh": "好呀。慢慢享用你的水果！" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drive",
+      "title": "坐小车",
+      "rounds": [
+        {
+          "prompt": { "id": "drive-car", "en": "Which car do you want to ride in?", "zh": "你想坐哪辆小车？" },
+          "choices": [
+            {
+              "icon": "🚗",
+              "answer": { "id": "drive-red", "en": "The red car, please.", "zh": "我想坐红色的小车。" },
+              "reply": { "id": "reply-red", "en": "Hop into the red car!", "zh": "快上红色的小车吧！" }
+            },
+            {
+              "icon": "🚙",
+              "answer": { "id": "drive-blue", "en": "The blue car, please.", "zh": "我想坐蓝色的小车。" },
+              "reply": { "id": "reply-blue", "en": "The blue car is ready for you!", "zh": "蓝色的小车准备好啦！" }
+            }
+          ]
+        },
+        {
+          "prompt": { "id": "drive-place", "en": "Buckle up! Where should we go?", "zh": "系好安全带！我们去哪儿？" },
+          "choices": [
+            {
+              "icon": "🌳",
+              "answer": { "id": "place-park", "en": "Let's go to the park.", "zh": "我们去公园吧。" },
+              "reply": { "id": "reply-park", "en": "To the park we go! Can you see the trees?", "zh": "出发去公园！你看见那些树了吗？" }
+            },
+            {
+              "icon": "🐘",
+              "answer": { "id": "place-zoo", "en": "Let's go to the zoo.", "zh": "我们去动物园吧。" },
+              "reply": { "id": "reply-zoo", "en": "To the zoo we go! Can you see the elephant?", "zh": "出发去动物园！你看见大象了吗？" }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "id": "rain",
+      "title": "小车遇见雨",
+      "icon": "🌦️",
+      "pages": [
+        { "id": "rain-start", "en": "Beep drives to the park. Tap, tap, tap! It starts to rain.", "zh": "哔哔开车去公园。滴答滴答！下雨了。" },
+        { "id": "rain-duck", "en": "A little duck jumps in a puddle. Splash! Beep stops to watch.", "zh": "一只小鸭跳进水坑。哗啦！哔哔停下来看看。" },
+        { "id": "rain-bow", "en": "The sun comes out. Look, a rainbow! Beep and the duck watch it together.", "zh": "太阳出来了。看，彩虹！哔哔和小鸭一起看彩虹。" }
+      ]
+    },
+    {
+      "id": "picnic",
+      "title": "分享小野餐",
+      "icon": "🧺",
+      "pages": [
+        { "id": "picnic-start", "en": "Beep brings two apples to the park. One for me and one for you!", "zh": "哔哔带了两个苹果去公园。一个给我，一个给你！" },
+        { "id": "picnic-friend", "en": "A little dog comes to play. Beep shares an apple with his friend.", "zh": "一只小狗来玩。哔哔分了一个苹果给朋友。" },
+        { "id": "picnic-end", "en": "Crunch, crunch! They sit under a tree and eat together.", "zh": "咔嚓，咔嚓！他们坐在树下，一起吃苹果。" }
+      ]
+    }
+  ],
+  "words": [
+    { "id": "word-apple", "en": "Apple", "zh": "苹果", "icon": "🍎" },
+    { "id": "word-banana", "en": "Banana", "zh": "香蕉", "icon": "🍌" },
+    { "id": "word-cat", "en": "Cat", "zh": "小猫", "icon": "🐱" },
+    { "id": "word-dog", "en": "Dog", "zh": "小狗", "icon": "🐶" },
+    { "id": "word-car", "en": "Car", "zh": "小车", "icon": "🚗" },
+    { "id": "word-star", "en": "Star", "zh": "星星", "icon": "⭐" }
+  ]
+}

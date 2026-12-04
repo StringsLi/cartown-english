@@ -310,6 +310,31 @@
           }
         }
       ]
+    },
+    {
+      "root": "pkg-buddy",
+      "pages": [
+        {
+          "path": "index/index",
+          "style": {
+            "navigationBarTitleText": "英语小搭档",
+            "navigationBarBackgroundColor": "#F4F7EE",
+            "backgroundColor": "#F4F7EE"
+          }
+        },
+        {
+          "path": "story-recorder/index",
+          "style": {
+            "navigationBarTitleText": "故事录音机",
+            "navigationBarBackgroundColor": "#F7F5ED",
+            "backgroundColor": "#F7F5ED"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pkg-phrases",
+      "pages": []
     }
   ],
   "preloadRule": {

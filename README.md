@@ -39,6 +39,7 @@
 - 汽车探索首页：集中进入绘本、车辆、车标、颜色、数字、交通和世界地图内容。
 - 小小英语乐园：8 个主题、40 个配图词汇；先点图听词，再完成随机听音找图游戏。每个主题都有迷你故事、原创节奏儿歌和线下亲子任务。
 - 车车英语小冒险：6 个送货故事串联颜色、水果、数量和目的地；6 个亲子小剧场支持逐句点读、交换角色和线下续玩。
+- 英语小搭档：入口位于首页问候语下方。和小车哔哔完成 3 个情景对话，听 2 个英文小故事，或玩 5 题听音找图。对话按点选的回答播放预设回复，微信小程序支持 10 秒本机录音回听。
 - 车辆认知：通过高清车辆图片、英文单词和自然语音认识常见车辆。
 - 50 个车标：浏览常见汽车品牌标志，支持分页学习与语音播放。
 - 颜色与数字：完成颜色汽车听辨、数车等低龄互动任务。
@@ -120,7 +121,9 @@ export const CLOUD_STORAGE_BUCKET = "your-cloud-storage-bucket";
 apps/cartown-english/source-assets/
 ```
 
-对应的本地高清源文件位于 `docs/source-assets/`。当前版本只依赖云存储分发媒体，不要求云数据库或云函数。
+对应的本地高清源文件位于 `docs/source-assets/`。微信端通过云存储分发高清图片，英文示范音频随小程序分包提供。
+
+2026-11-29：教材图片由 `run-ride-env-d1gliznpvc4790921` 的公开读存储桶提供。211 张图片已放在 `apps/cartown-english/source-assets/`，逐一下载后的 SHA-256 与本机源文件一致。旧教材链接兼容映射到新图片或离线音频。微信小程序的 `downloadFile` 合法域名为 `https://7275-run-ride-env-d1gliznpvc4790921-1301075625.tcb.qcloud.la`。学习记录和孩子录音保存在本机。
 
 小程序首次访问云端图片或音频时会下载并保存到本地文件系统。媒体缓存上限为 80MB，达到上限后按最近使用时间自动清理旧文件，避免用户每次打开都重复下载。
 
@@ -162,14 +165,17 @@ cartown-english/
 ## 内容与隐私
 
 - 课程数据与媒体引用集中维护，新增内容时请同步执行 `npm run validate:content`。
-- 英语乐园的 40 段单词发音、40 段提示、8 段故事和 8 首原创短儿歌分别随 `pkg-learning`（单词、提示、故事）和 `pkg-music`（儿歌）分包离线提供。歌词与伴奏为本项目原创，人声用 [Piper](https://github.com/OHF-Voice/piper1-gpl) 和 [en_US-ljspeech-high 声线](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ljspeech/high/MODEL_CARD) 在开发阶段合成。该声线从公开领域的 LJ Speech 数据集独立训练，模型库标注 MIT 许可；模型和生成工具未打包进小程序。要重新生成，安装 `piper-tts numpy imageio-ffmpeg`，下载声线 `.onnx` 和 `.onnx.json`，运行 `PIPER_MODEL=/path/to/en_US-ljspeech-high.onnx python3 scripts/generate-playground-audio.py`。音频不包含原先链接的商业儿歌录音。
+- 英文示范统一使用微软 Ana（`en-US-AnaNeural`）。教材英文文本在开发阶段合成，运行时播放分包音频。共享短句由 `pkg-phrases` 提供，绘本逐页朗读和词汇由 `pkg-speaking` 提供。安装 `edge-tts` 和 FFmpeg 后，可运行 `npm run generate:english-audio` 重新生成。
+- 英语乐园的 40 段单词发音、40 段提示和 8 段故事随 `pkg-learning` 分包提供。8 首原创节奏儿歌随 `pkg-music` 分包提供，采用 Ana 念白和项目的原创伴奏。
+- 故事录音机位于首页「一起陪玩」和英语小搭档的「听故事」，家长中心可打开「我的故事」。微信小程序每次可录 5 分钟，结束自动保存成草稿。可以回听原声、补写标题和内容、整理空格与段落，按语言或关键词查找。原声和文字仅保存在当前设备，由「我的故事」单独管理；网页可写文字故事。运行 `npm run test:stories` 验证故事保存与检索。
 - 车标素材来源说明见 `docs/source-assets/CAR_LOGO_SOURCES.md`。
-- 应用仅在用户主动开始跟读录音时申请麦克风权限，不包含儿童社交和排行榜。
+- 应用在用户主动点击录音时申请麦克风权限，不包含儿童社交和排行榜。
+- 英语小搭档的 42 段 Ana 示范随 `pkg-buddy` 分包提供。小搭档的录音仅供当前练习回听，保留在微信本机临时文件中。
 - 跟读录音默认只保存在当前设备，不会自动上传到云端，可由家长手动导入或导出备份。
 - 在“家长中心 → 孩子的录音小册”可回听最近 30 条录音。点“导出音频”准备单条 MP3，再点“保存到微信文件”，选择文件传输助手或自己的聊天，随后在聊天文件中收藏或下载到电脑。点“备份全部录音”生成 JSON 恢复文件，“导入备份”可合并恢复；已失效的录音会明确跳过。网页版本提供下载按钮。微信真机发送尚未验证，检查记录见 [录音导出与恢复](docs/ui-audit/record-export/README.md)。
 - 录音小册支持按句子与绘本筛选、回放状态和存满提醒。跟读等待系统确认再开始，10 秒自动保存，保存失败可在当前页面重试；导入时跳过已有有效文件，修复缺失录音，避免重复写文件。录制用于微信小程序，网页支持回听与导出；详细验证见 [录音保存与回听优化](docs/ui-audit/record-polish/README.md)。
 - 学习记录默认保存在本地；清除小程序数据后，本地学习记录会一并清除。
-- 小冒险的 34 段对话复用上述 Piper 声线，由 `scripts/generate-adventure-audio.py` 在开发阶段生成，随单独的 `pkg-adventure` 分包离线提供。运行 `PIPER_MODEL=/path/to/en_US-ljspeech-high.onnx python3 scripts/generate-adventure-audio.py --force` 可重新生成。插画复用本项目原创绘图，在新分包内另存小尺寸 PNG，避免跨分包读取资源。
+- 小冒险的 34 段 Ana 对话随 `pkg-adventure` 分包提供。插画复用本项目原创绘图，在分包内另存小尺寸 PNG。
 - 亲子小剧场由家长和孩子点击确认完成，不使用麦克风或语音评分；“演过”表示陪玩记录。每个送货故事和剧场场景仅首次完成获得一颗星星，旧版车辆、主题和星星进度保留。
 
 ## 发布检查
@@ -254,7 +260,7 @@ npm run build:h5
 
 图片沿用 [ORBIT](https://github.com/ryh842487118-bot/orbit) 的 Solar System Scope 纹理，缩小并压缩为 JPEG。纹理按 CC BY 4.0 保留来源与修改说明；详情见 `docs/source-assets/orbit/`。新页面以小程序原生视图实现，未引入 Three.js / WebGL 依赖。
 
-验证：`npm run test:space`。重新生成音频：`PYTHONPATH=/path/to/piper-libs PIPER_MODEL=/path/to/en_US-ljspeech-high.onnx python3 scripts/generate-space-audio.py`。
+运行 `npm run test:space` 验证。运行 `python3 scripts/generate-english-audio.py --prefix pkg-space/` 重新生成太阳系音频。
 
 ### 首页与陪玩入口重排（2026-10-04）
 

@@ -6,7 +6,8 @@ const appConfig = JSON.parse(await readFile(path.join(outputRoot, "app.json"), "
 const packageRoots = (appConfig.subPackages || []).map((item) => item.root);
 const packageLimit = 2 * 1024 * 1024;
 const mainPackageLimit = 1.5 * 1024 * 1024;
-const mediaLimit = 200 * 1024;
+// Use decimal KB so a file never slips between 200,000 and 204,800 bytes.
+const mediaLimit = 200_000;
 const mediaExtensions = new Set([".png", ".bmp", ".jpg", ".jpeg", ".gif", ".webp", ".mp3", ".wav", ".m4a", ".aac"]);
 const forbiddenMainFiles = [
   "mock/bestSellingCars.js",
@@ -60,14 +61,19 @@ try {
   if (error?.code !== "ENOENT") throw error;
 }
 
+let mediaCount = 0;
+let largestMedia = { path: "", bytes: 0 };
 for (const filePath of outputFiles) {
   if (!mediaExtensions.has(path.extname(filePath).toLowerCase())) continue;
   const bytes = (await stat(filePath)).size;
+  mediaCount++;
+  if (bytes > largestMedia.bytes) largestMedia = { path: path.relative(outputRoot, filePath), bytes };
   if (bytes > mediaLimit) {
-    console.error(`Media exceeds 200 KiB: ${path.relative(outputRoot, filePath)} (${(bytes / 1024).toFixed(1)} KiB)`);
+    console.error(`Media exceeds 200 KB (${mediaLimit} bytes): ${path.relative(outputRoot, filePath)} (${bytes} bytes)`);
     hasQualityFailure = true;
   }
 }
+console.log(`media: ${mediaCount} files, largest ${largestMedia.bytes} bytes (${largestMedia.path}); limit ${mediaLimit} bytes`);
 
 for (const filePath of outputFiles.filter((item) => path.extname(item) === ".js")) {
   const content = await readFile(filePath, "utf8");
