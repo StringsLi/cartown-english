@@ -1,5 +1,5 @@
 // Generate short English demonstrations using the installed macOS Samantha voice.
-// WAV PCM is kept in its actual format: mono, 16 kHz, signed 16-bit.
+// Encoded as compact mono 24 kHz 32 kbps MP3 for consistent iOS/Android WeChat playback.
 import { readFile, mkdir, mkdtemp, rm, stat } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
@@ -14,19 +14,13 @@ const temporary = await mkdtemp(path.join(tmpdir(), "cartown-routines-"));
 const run = (command, args) => { const result = spawnSync(command, args, { stdio: "inherit" }); if (result.error || result.status !== 0) throw result.error || new Error(command + " failed"); };
 try {
   for (const [, id, text] of steps) {
-    const target = path.join(output, id + ".wav");
+    const target = path.join(output, id + ".mp3");
     const intermediate = path.join(temporary, id + ".aiff");
     run("/usr/bin/say", ["-v", "Samantha", "-r", "145", "-o", intermediate, text]);
-    run("/usr/bin/afconvert", ["-f", "WAVE", "-d", "LEI16@16000", "-c", "1", intermediate, target]);
+    run("ffmpeg", ["-v", "error", "-y", "-i", intermediate, "-ac", "1", "-c:a", "libmp3lame", "-ar", "24000", "-b:a", "32k", "-id3v2_version", "3", target]);
     const bytes = (await stat(target)).size;
-    const wav = await readFile(target);
-    let samples = 0;
-    for (let offset = 12; offset + 8 <= wav.length;) {
-      const size = wav.readUInt32LE(offset + 4);
-      if (wav.toString("ascii", offset, offset + 4) === "data") samples = size / 2;
-      offset += 8 + size + size % 2;
-    }
-    if (samples < 8000 || bytes > 200 * 1024) throw new Error("Empty or oversized speech: " + id);
+    const mp3 = await readFile(target);
+    if (bytes < 1024 || bytes > 200 * 1024 || mp3.toString("ascii", 0, 3) !== "ID3") throw new Error("Empty or oversized speech: " + id);
     console.log(`${id}: ${bytes} bytes`);
   }
 } finally { await rm(temporary, { recursive: true, force: true }); }

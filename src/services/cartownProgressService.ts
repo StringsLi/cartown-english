@@ -1,4 +1,4 @@
-import { getStorage, removeStorage, setStorage } from "@/utils/storage";
+import { getStorage, removeLocalFile, removeStorage, setStorage } from "@/utils/storage";
 import { getDeliveryMission, getRoleplayScene } from "@/mock/adventures";
 import { recordPlaygroundListening, recordAdventureToday, clearPlaygroundLearning } from "@/services/playgroundLearningService";
 
@@ -142,17 +142,32 @@ export function completeCartownVehicle(vehicleId: string): { earned: boolean; pr
   return { earned: true, progress };
 }
 
-export function clearCartownProgress(): void {
-  clearPlaygroundLearning();
-  removeStorage("cartown_space_learning_v1");
-  removeStorage("cartown_life_routines_v1");
-  removeStorage("cartown_listening_queue_v1");
-  removeStorage("cartown_daily_speech_v1");
-  removeStorage("cartown_speech_draft_v1");
+export function clearCartownProgress(): boolean {
+  let cleared = clearPlaygroundLearning();
+  const storyKey = "cartown_story_library_v1";
+  try {
+    const stories = uni.getStorageSync(storyKey);
+    if (!removeStorage(storyKey)) cleared = false;
+    else if (Array.isArray(stories)) {
+      for (const story of stories) {
+        if (story?.recording?.filePath) removeLocalFile(story.recording.filePath);
+      }
+    }
+  } catch {
+    cleared = false;
+  }
+  for (const key of [
+    "cartown_space_learning_v1", "cartown_life_routines_v1", "cartown_listening_queue_v1",
+    "cartown_daily_speech_v1", "cartown_speech_draft_v1", "cartown_read_along_contexts_v1",
+    "cartown_book_filters_v1", "cartown_country_view", "cartown_explored_countries", "cartown_daily_countries"
+  ]) {
+    if (!removeStorage(key)) cleared = false;
+  }
+  if (!removeStorage(STORAGE_KEY)) return false;
   cachedProgress = null;
   if (saveTimer) {
     clearTimeout(saveTimer);
     saveTimer = null;
   }
-  removeStorage(STORAGE_KEY);
+  return cleared;
 }

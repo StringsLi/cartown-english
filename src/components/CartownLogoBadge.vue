@@ -11,7 +11,6 @@
         :src="logoImage"
         :alt="props.name"
         mode="aspectFit"
-        :lazy-load="false"
         @error="imageFailed = true"
       />
       <view v-else class="logo-badge__shape">

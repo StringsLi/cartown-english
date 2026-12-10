@@ -134,7 +134,7 @@ function openAdventure() { stopAudio(); navigate({ url: "/pkg-adventure/index/in
 .daily-card__tag { font-size: 18rpx; font-weight: 700; color: #787162; }
 .daily-card__title { margin-top: 16rpx; font-size: 37rpx; font-weight: 900; color: $color-primary-dark; }
 .daily-card__subtitle { margin-top: 10rpx; font-size: 21rpx; color: #797369; line-height: 1.5; }
-.daily-card__button { display: flex; align-items: center; justify-content: space-between; gap: 28rpx; width: 226rpx; min-height: 44px; margin-top: 24rpx; padding: 0 24rpx; border-radius: 24rpx; background: $color-primary-dark; color: white; font-size: 23rpx; font-weight: 800; box-shadow: 0 8rpx 14rpx #263d5914; }
+.daily-card__button { display: flex; align-items: center; justify-content: space-between; gap: 28rpx; width: 226rpx; min-height: 44px; margin-top: 24rpx; padding: 0 24rpx; border-radius: 24rpx; background: $color-primary-dark; color: white; font-size: 23rpx; font-weight: 800; box-shadow: 0 8rpx 14rpx rgba(38, 61, 89, 0.08); }
 .daily-card__art { position: absolute; right: -12rpx; bottom: 24rpx; width: 325rpx; height: 236rpx; }
 .daily-card__spark { position: absolute; top: 26rpx; right: 40rpx; color: #e3b771; font-size: 36rpx; }
 .progress-card { margin-top: 20rpx; padding: 24rpx; background: #fffdf9; border: 1rpx solid #eee7dd; border-radius: 26rpx; }
@@ -145,12 +145,12 @@ function openAdventure() { stopAudio(); navigate({ url: "/pkg-adventure/index/in
 .progress-card__note { display: block; font-size: 18rpx; color: $color-muted; line-height: 1.5; }
 .content-tabs { position: sticky; top: 0; z-index: 10; display: flex; gap: 6rpx; padding: 8rpx; margin-top: 28rpx; background: #eee9e0; border-radius: 24rpx; }
 .content-tabs__tab { display: flex; align-items: center; justify-content: center; flex: 1; min-height: 44px; border-radius: 18rpx; font-size: 23rpx; font-weight: 800; color: #8a8379; }
-.content-tabs__tab--active { color: $color-primary-dark; background: #fffdf9; box-shadow: 0 4rpx 10rpx #63513b0a; }
+.content-tabs__tab--active { color: $color-primary-dark; background: #fffdf9; box-shadow: 0 4rpx 10rpx rgba(99, 81, 59, 0.04); }
 .section-caption { font-size: 19rpx; color: #948779; }
 .section-intro { display: block; margin: 10rpx 0 20rpx; font-size: 22rpx; color: $color-muted; line-height: 1.6; }
 .topic-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18rpx; }
-.topic-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 20rpx 22rpx 24rpx; text-align: left; border-radius: 28rpx; border: 1rpx solid #ffffff80; }
-.topic-card__stamp { padding: 7rpx 12rpx; border-radius: 12rpx; font-size: 16rpx; color: #8a8075; background: #ffffffa6; }
+.topic-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 20rpx 22rpx 24rpx; text-align: left; border-radius: 28rpx; border: 1rpx solid rgba(255, 255, 255, 0.5); }
+.topic-card__stamp { padding: 7rpx 12rpx; border-radius: 12rpx; font-size: 16rpx; color: #8a8075; background: rgba(255, 255, 255, 0.65); }
 .topic-card__stamp--done { color: #5c835b; }
 .topic-card__art { display: block; width: 100%; height: 166rpx; margin: 6rpx 0 10rpx; }
 .topic-card__head { display: flex; align-items: center; justify-content: space-between; width: 100%; }
@@ -158,7 +158,7 @@ function openAdventure() { stopAudio(); navigate({ url: "/pkg-adventure/index/in
 .topic-card__arrow { font-size: 28rpx; }
 .topic-card__english { display: block; margin-top: 9rpx; font-size: 21rpx; font-weight: 700; }
 .topic-card__description { display: block; margin-top: 9rpx; font-size: 18rpx; color: #897e71; line-height: 1.5; }
-.topic-card__progress { display:flex; align-items:center; gap:10rpx; width:100%; margin-top:18rpx; }.topic-card__track { flex:1; min-width:0; height:8rpx; border-radius:8rpx; background:#ffffffa6; overflow:hidden; }.topic-card__fill { height:100%; border-radius:8rpx; }.topic-card__heard { flex:none; font-size:18rpx; color:#5e655b; }
+.topic-card__progress { display:flex; align-items:center; gap:10rpx; width:100%; margin-top:18rpx; }.topic-card__track { flex:1; min-width:0; height:8rpx; border-radius:8rpx; background:rgba(255, 255, 255, 0.65); overflow:hidden; }.topic-card__fill { height:100%; border-radius:8rpx; }.topic-card__heard { flex:none; font-size:18rpx; color:#5e655b; }
 .stamp-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14rpx; padding: 22rpx; border: 1rpx solid #eee7dd; border-radius: 28rpx; background: #fffdf9; }
 .stamp { position: relative; display: flex; align-items: center; flex-direction: column; color: #a29a90; font-size: 19rpx; }
 .stamp__art { width: 110rpx; height: 90rpx; opacity: .28; filter: grayscale(1); }

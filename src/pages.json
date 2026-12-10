@@ -334,7 +334,14 @@
     },
     {
       "root": "pkg-phrases",
-      "pages": []
+      "pages": [
+        {
+          "path": "index/index",
+          "style": {
+            "navigationBarTitleText": "英语声音词库"
+          }
+        }
+      ]
     }
   ],
   "preloadRule": {

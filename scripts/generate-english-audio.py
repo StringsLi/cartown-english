@@ -124,7 +124,7 @@ def collect():
     for text, filename in re.findall(r'text: "([^"]+)", audio: `\$\{adventureAudioRoot\}/([a-z-]+)\.mp3', source("mock/adventures.ts")):
         add(f"pkg-adventure/static/audio/{filename}.mp3", text)
     for filename, text in re.findall(r'\{ id: "([^"]+)", english: "([^"]+)", chinese:', source("pkg-family/catalog.ts")):
-        add(f"pkg-family/static/audio/{filename}.wav", text)
+        add(f"pkg-family/static/audio/{filename}.mp3", text)
     for filename, name in re.findall(r'\[\d+, "([^"]+)", "[^"]+", "[^"]+", "([^"]+)"', source("pkg-cars/bestSellingCars.ts")):
         name = pronunciation(name)
         add(f"static/audio/car-models/{filename}.mp3", name)

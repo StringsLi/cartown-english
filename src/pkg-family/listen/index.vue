@@ -8,8 +8,8 @@
       <text class="listen-player__eyebrow">{{ state.ids.length ? `第 ${state.index + 1} / ${state.ids.length} 段 · ${track?.kind === 'story' ? '小故事' : '儿歌'}` : '还没有加入声音' }}</text>
       <text class="listen-player__title">{{ track?.title || '选几段喜欢的声音吧' }}</text>
       <text class="listen-player__status" role="status" aria-live="polite">{{ state.note }}</text>
-      <slider :value="Math.floor(state.position)" :max="Math.max(1, Math.ceil(state.duration))" :disabled="!state.duration" activeColor="#b8cba2" backgroundColor="#ffffff30" block-color="#e5d9b9" :block-size="18" aria-label="播放进度" @change="seek" />
-      <view class="listen-player__time"><text>{{ clock(state.position) }}</text><text>{{ state.duration ? clock(state.duration) : '--:--' }}</text></view>
+      <slider :value="sliderPosition" :max="Math.max(1, Math.ceil(state.duration))" :disabled="!state.duration" activeColor="#b8cba2" backgroundColor="#4c6360" block-color="#e5d9b9" :block-size="18" aria-label="播放进度" @changing="onSliderChanging" @change="seek" />
+      <view class="listen-player__time"><text>{{ clock(dragging ? dragPosition : state.position) }}</text><text>{{ state.duration ? clock(state.duration) : '--:--' }}</text></view>
       <view class="play-controls">
         <button role="button" :disabled="!track || (!state.repeat && state.index === 0)" aria-label="上一段" @tap="player.skip(-1)">上一段</button>
         <button role="button" class="play-controls__main" :disabled="!track" @tap="togglePlayback">{{ state.phase === 'loading' ? '取消加载' : state.phase === 'playing' ? 'Ⅱ 暂停' : state.phase === 'error' ? '↻ 重试播放' : '▶ 继续播放' }}</button>
@@ -56,14 +56,16 @@ import { listeningTracks } from "../catalog";
 import { createListeningPlayer } from "../services/listeningService";
 usePageShare({ title: "故事陪听室，把手机放在一旁一起听" });
 const player = createListeningPlayer(), state = player.state;
-const quiet = ref(false), filter = ref("all");
+const quiet = ref(false), filter = ref("all"), dragging = ref(false), dragPosition = ref(0);
+const sliderPosition = computed(() => Math.floor(dragging.value ? dragPosition.value : state.value.position));
 const libraryTabs = [{ id: "all", label: "全部声音" }, { id: "story", label: "小故事" }, { id: "chant", label: "儿歌" }];
 const track = computed(() => player.current());
 const queue = computed(() => state.value.ids.map(id => listeningTracks.find(item => item.id === id)!));
 const library = computed(() => listeningTracks.filter(item => filter.value === "all" || item.kind === filter.value));
 function clock(seconds: number) { const whole = Math.max(0, Math.floor(seconds)); return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`; }
 function togglePlayback() { if (["playing", "loading"].includes(state.value.phase)) player.pause(); else void player.play(); }
-function seek(event: { detail: { value: number } }) { player.seek(event.detail.value); }
+function onSliderChanging(event: { detail: { value: number } }) { dragging.value = true; dragPosition.value = event.detail.value; }
+function seek(event: { detail: { value: number } }) { dragging.value = false; player.seek(event.detail.value); }
 function updateNavigation() {
   uni.setNavigationBarColor?.({ frontColor: quiet.value ? '#ffffff' : '#000000', backgroundColor: quiet.value ? '#203431' : '#FBF7EF', fail() {} });
 }
@@ -74,8 +76,8 @@ function toggleQuiet() {
 function keepScreen(on: boolean) { uni.setKeepScreenOn?.({ keepScreenOn: on, fail() {} }); }
 watch(() => state.value.phase, phase => keepScreen(phase === 'playing'));
 onShow(() => { player.restore(); updateNavigation(); });
-onHide(() => { player.pause("已暂停并记住位置，回来后点继续播放。"); keepScreen(false); });
-onUnload(() => { player.dispose(); keepScreen(false); });
+onHide(() => { dragging.value = false; player.pause("已暂停并记住位置，回来后点继续播放。"); keepScreen(false); });
+onUnload(() => { dragging.value = false; player.dispose(); keepScreen(false); });
 </script>
 <style scoped lang="scss">
 @use "../family.scss";

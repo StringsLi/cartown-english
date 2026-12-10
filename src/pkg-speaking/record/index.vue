@@ -70,6 +70,7 @@ import AudioFeedback from "@/components/AudioFeedback.vue";
 import AudioButton from "@/components/AudioButton.vue";
 import BigButton from "@/components/BigButton.vue";
 import { decodeRouteText, resolveBookId, getBookById, getBookPages, getTodayBook } from "@/services/bookService";
+import { stopAudio } from "@/services/audioService";
 import { recordPlaybackState, playRecord, startRecord, stopRecord, stopRecordPlayback, cancelPendingRecord, RecordPermissionError, RecordSaveError, saveRecordFile, type SavedRecording } from "@/services/recordService";
 import { getRepeatRecords, saveRepeatRecord, flushLearningState } from "@/services/progressService";
 import { getReadAlongContext, returnToReading, type ReadAlongContext } from "@/services/readAlongService";
@@ -122,8 +123,9 @@ onLoad((query) => {
 });
 
 onShow(() => { pageVisible = true; savedRecordCount.value = getRepeatRecords().length; if (!isRecording.value && !isStarting.value && !isFinishing.value && !unsavedPath.value) recordedPath.value = getRepeatRecords().find(r => r.bookId === recordBookId.value && r.sentence === activeSentence.value)?.audioUrl || ""; });
-onHide(() => { pageVisible = false; cancelPendingRecord(); stopRecordPlayback(); if (isRecording.value || isStarting.value) void finishRecord(); });
+onHide(() => { pageVisible = false; cancelPendingRecord(); stopAudio(); stopRecordPlayback(); if (isRecording.value || isStarting.value) void finishRecord(); });
 onUnload(() => {
+  stopAudio();
   stopRecordPlayback();
   clearRecordTimer();
   pageVisible = false; cancelPendingRecord();
@@ -163,7 +165,15 @@ async function beginRecord() {
       content: "跟读录音只保存在当前设备，请在系统设置中允许使用麦克风。",
       confirmText: "去设置",
       success: (result) => {
-        if (result.confirm) uni.openSetting({});
+        if (result.confirm) {
+          uni.openSetting({
+            success: (setting) => {
+              if (setting.authSetting["scope.record"]) {
+                uni.showToast({ title: "麦克风已开启，请再点开始录音", icon: "none" });
+              }
+            }
+          });
+        }
       }
     });
     else uni.showToast({ title: error instanceof Error ? error.message : "录音启动失败，请重试", icon: "none" });

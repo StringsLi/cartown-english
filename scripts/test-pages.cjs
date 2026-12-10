@@ -213,6 +213,24 @@ console.log('Split-package checks passed: all six legacy links, query preservati
 // Every route has a source page; exercise the actual space page scripts as well as data.
 for (const route of routes) assert.ok(fs.existsSync(path.join(root, route.slice(1) + '.vue')), 'Missing registered page: ' + route);
 audio.audioPlaybackState = require('vue').ref({ phase: 'idle' });
+const sky = page('pkg-space/index', ['selected', 'turn', 'orbitView', 'selectPlanet', 'openBody', 'visible']);
+assert.equal(sky.selected.value.id, 'earth');
+const beforeSpin = calls.length;
+for (const planet of load(path.join(root, 'mock/solarSystem.ts')).planets) {
+  sky.orbitView.value = true;
+  const previousTurn = sky.turn.value;
+  sky.selectPlanet(planet);
+  sky.selectPlanet(planet);
+  assert.equal(sky.turn.value, previousTurn + 2, 'Tapping the same planet can spin it again');
+  assert.equal(sky.selected.value.id, planet.id);
+  assert.equal(sky.orbitView.value, false);
+}
+assert.equal(calls.length, beforeSpin, 'A spin keeps the child in the planet viewer');
+hooks.onHide.at(-1)(); assert.equal(sky.visible.value, false);
+hooks.onShow.at(-1)(); assert.equal(sky.visible.value, true);
+sky.openBody(sky.selected.value.id);
+assert.equal(calls.at(-1).url, '/pkg-space/body/index?id=neptune');
+calls.at(-1).success(); flush(350);
 const atlas = page('pkg-space/body', ['body', 'journey', 'index', 'invalidLink', 'move', 'openQuiz']);
 const atlasLoad = hooks.onLoad.at(-1);
 atlasLoad({ id: 'not-a-planet', series: 'giants' });

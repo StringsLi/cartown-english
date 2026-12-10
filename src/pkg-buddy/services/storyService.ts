@@ -1,6 +1,8 @@
 import type { SavedRecording } from "@/services/recordService";
+import { removeLocalFile } from "@/utils/storage";
 
 const STORAGE_KEY = "cartown_story_library_v1";
+export const MAX_STORIES = 60;
 export const STORY_MAX_SECONDS = 300;
 export const STORY_LANGUAGES = [
   { id: "zh", label: "中文" },
@@ -59,7 +61,15 @@ export function readStories(): Story[] {
 export function storeStory(story: Story): Story {
   const item = { ...story, title: story.title.trim(), body: story.body.trim(), updatedAt: Date.now() };
   if (!item.draft && !item.body && !item.recording) throw new Error("先录下故事，或写几句故事吧");
-  uni.setStorageSync(STORAGE_KEY, [item, ...readStories().filter(previous => previous.id !== item.id)]);
+  const previous = readStories();
+  const others = previous.filter(entry => entry.id !== item.id);
+  const existing = previous.find(entry => entry.id === item.id);
+  if (!existing && others.length >= MAX_STORIES) throw new Error(`故事收纳册最多保存 ${MAX_STORIES} 篇，请先删除旧故事再保存`);
+  uni.setStorageSync(STORAGE_KEY, [item, ...others]);
+  const oldPath = existing?.recording?.filePath;
+  if (oldPath && oldPath !== item.recording?.filePath && !others.some(entry => entry.recording?.filePath === oldPath)) {
+    removeLocalFile(oldPath);
+  }
   return item;
 }
 
@@ -67,18 +77,12 @@ export function removeStory(id: string): void {
   const items = readStories();
   const item = items.find(story => story.id === id);
   if (!item) return;
-  uni.setStorageSync(STORAGE_KEY, items.filter(story => story.id !== id));
-  if (item.recording) removeStoryAudio(item.recording.filePath);
-}
-
-export function removeStoryAudio(filePath: string): void {
-  // #ifdef MP-WEIXIN
-  try {
-    uni.removeSavedFile({ filePath, fail: () => {} });
-  } catch {
-    // The device may already have removed the local file.
+  const others = items.filter(story => story.id !== id);
+  uni.setStorageSync(STORAGE_KEY, others);
+  const path = item.recording?.filePath;
+  if (path && !others.some(entry => entry.recording?.filePath === path)) {
+    removeLocalFile(path);
   }
-  // #endif
 }
 
 export function findStories(items: Story[], query: string, language: StoryLanguage | ""): Story[] {

@@ -1,3 +1,5 @@
+import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 
@@ -15,6 +17,22 @@ const forbiddenMainFiles = [
 ];
 const packageSizes = new Map();
 const outputFiles = await listFiles(outputRoot);
+
+// uni-app emits WXSS, but the native parser can still reject a selector.
+const macCompiler = "/Applications/wechatwebdevtools.app/Contents/Resources/app.asar.unpacked/node_modules/wcc-exec/wcsc";
+const compiler = process.env.WCSC_BIN || (existsSync(macCompiler) ? macCompiler : "wcsc");
+const styles = outputFiles.filter(file => file.endsWith(".wxss"))
+  .map(file => "./" + path.relative(outputRoot, file).split(path.sep).join("/"));
+const wxss = spawnSync(compiler, ["-pc", String(styles.length), ...styles], {
+  cwd: outputRoot, stdio: ["ignore", "ignore", "inherit"]
+});
+if (wxss.error?.code === "ENOENT" && !process.env.WCSC_BIN) {
+  console.log("Native WXSS check skipped (wcsc unavailable).");
+} else {
+  if (wxss.error) throw wxss.error;
+  if (wxss.status !== 0) throw new Error("Native WXSS compilation failed.");
+  console.log(`Native WXSS compilation passed: ${styles.length} stylesheets.`);
+}
 
 packageSizes.set("main", await directorySize(outputRoot, new Set(packageRoots)));
 for (const packageRoot of packageRoots) {

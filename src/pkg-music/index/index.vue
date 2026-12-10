@@ -46,7 +46,7 @@ function openParent() { navigate({ url: "/pkg-learning/playground/index?tab=pare
 .star-pocket text:first-child { color: #bf8e3a; }
 .content-tabs { position: sticky; top: 0; z-index: 10; display: flex; gap: 6rpx; padding: 8rpx; margin-top: 28rpx; background: #eee9e0; border-radius: 24rpx; }
 .content-tabs__tab { display: flex; align-items: center; justify-content: center; flex: 1; min-height: 44px; border-radius: 18rpx; font-size: 23rpx; font-weight: 800; color: #8a8379; }
-.content-tabs__tab--active { color: $color-primary-dark; background: #fffdf9; box-shadow: 0 4rpx 10rpx #63513b0a; }
+.content-tabs__tab--active { color: $color-primary-dark; background: #fffdf9; box-shadow: 0 4rpx 10rpx rgba(99, 81, 59, 0.04); }
 .section-caption { font-size: 19rpx; color: #948779; }
 .section-intro { display: block; margin: 10rpx 0 20rpx; font-size: 22rpx; color: $color-muted; line-height: 1.6; }
 .chant-card { padding: 24rpx; border-radius: 28rpx; margin-bottom: 18rpx; }

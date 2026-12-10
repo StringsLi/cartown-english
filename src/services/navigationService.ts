@@ -1,4 +1,5 @@
 import { stopAudio } from "@/services/audioService";
+import { stopRecordPlayback } from "@/services/recordService";
 
 type NavigationMode = "navigateTo" | "redirectTo" | "reLaunch";
 const HOME = "/pages/index/index";
@@ -12,6 +13,7 @@ export function navigate(options: { url: string }, mode: NavigationMode = "navig
   const current = getCurrentPages().slice(-1)[0];
   if (mode === "reLaunch" && `/${current?.route}` === options.url) return;
   stopAudio();
+  stopRecordPlayback?.();
   const token = ++transition;
   navigating = true;
   const release = () => {
@@ -45,6 +47,7 @@ export function backTo(fallback = HOME): void {
   if (navigating) return;
   if (getCurrentPages().length <= 1) { navigate({ url: fallback }, "reLaunch"); return; }
   stopAudio();
+  stopRecordPlayback?.();
   const token = ++transition;
   navigating = true;
   releaseTimer = setTimeout(() => { navigating = false; }, 3000);

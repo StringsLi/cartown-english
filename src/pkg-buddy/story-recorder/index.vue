@@ -28,7 +28,7 @@
         <view><text class="starter-label">结尾</text><text class="studio-note">最后怎么样？</text></view>
       </view>
 
-      <view v-if="viewRecording || editor.draft" class="sheet record-sheet">
+      <view class="sheet record-sheet">
         <view class="sheet-heading">
           <view>
             <text class="sheet-title">{{ viewRecording ? '我的原声' : '录下我的故事' }}</text>
@@ -38,9 +38,16 @@
             {{ storyDuration(viewRecording ? viewRecording.durationSeconds : elapsed) }}
           </text>
         </view>
-        <button v-if="viewRecording" role="button" class="studio-button studio-button--secondary" :disabled="busy" @tap="togglePlayback(viewRecording.filePath)">
-          {{ isPlaying(viewRecording.filePath) ? '■ 停止回听' : '▶ 回听原声' }}
-        </button>
+        <view v-if="viewRecording" class="button-row">
+          <button role="button" class="studio-button studio-button--secondary" :disabled="busy" @tap="togglePlayback(viewRecording.filePath)">
+            {{ isPlaying(viewRecording.filePath) ? '■ 停止回听' : '▶ 回听原声' }}
+          </button>
+          <!-- #ifdef MP-WEIXIN -->
+          <button v-if="!pendingRecording" role="button" class="studio-button studio-button--secondary" :disabled="busy" @tap="confirmReRecord">
+            ↻ 重新录制
+          </button>
+          <!-- #endif -->
+        </view>
         <!-- #ifdef MP-WEIXIN -->
         <button v-else role="button" class="studio-button studio-button--record" :disabled="busy && phase !== 'recording'" @tap="toggleRecording">
           {{ captureLabel }}
@@ -58,7 +65,7 @@
         <text class="sheet-title">整理成文字</text>
         <text class="studio-note">可以边听边记，写下开头、经过和结尾。也可以只保存原声。</text>
         <text class="field-label">故事标题</text>
-        <input v-model="editor.title" class="studio-input" :disabled="busy" :maxlength="48" placeholder="比如：迷路的小红车" aria-label="故事标题" @blur="autosave" />
+        <input v-model="editor.title" class="studio-input" :disabled="busy" :maxlength="48" placeholder="比如：迷路的小红车" aria-label="故事标题" @blur="autosave()" />
         <text class="field-label">故事语言</text>
         <view class="chip-row" aria-label="故事语言">
           <button role="button" v-for="language in STORY_LANGUAGES" :key="language.id" class="chip"
@@ -67,7 +74,7 @@
         </view>
         <text class="field-label">故事正文</text>
         <textarea v-model="editor.body" class="studio-input story-text" :disabled="busy" :maxlength="3000"
-          placeholder="从「有一天……」开始吧，每段另起一行。" aria-label="故事正文" @blur="autosave" />
+          placeholder="从「有一天……」开始吧，每段另起一行。" aria-label="故事正文" @blur="autosave()" />
         <button role="button" class="studio-button studio-button--secondary" :disabled="busy || !editor.body.trim()" @tap="tidyText">整理空格和段落</button>
         <text v-if="feedback" class="status-note" :class="{ 'status-note--error': feedback.error }" role="status" aria-live="polite">{{ feedback.text }}</text>
         <button role="button" class="studio-button" :disabled="busy || !!pendingRecording" @tap="finishStory">{{ editor.draft ? '保存到我的故事' : '保存修改' }}</button>
@@ -119,13 +126,14 @@
 <script setup lang="ts">
 import { onHide, onLoad, onUnload } from "@dcloudio/uni-app";
 import { computed, onBeforeUnmount, ref } from "vue";
+import { removeLocalFile } from "@/utils/storage";
 import {
   cancelPendingRecord, playRecord, RecordPermissionError, recordPlaybackState,
   saveRecordFile, startRecord, stopRecord, stopRecordPlayback, type SavedRecording
 } from "@/services/recordService";
 import {
-  findStories, formatStoryText, newStory, readStories, removeStory, removeStoryAudio, storeStory,
-  STORY_LANGUAGES, STORY_MAX_SECONDS, storyDate, storyDuration, storyTitle, type Story, type StoryLanguage
+  findStories, formatStoryText, newStory, readStories, removeStory, storeStory,
+  MAX_STORIES, STORY_LANGUAGES, STORY_MAX_SECONDS, storyDate, storyDuration, storyTitle, type Story, type StoryLanguage
 } from "../services/storyService";
 
 type CapturePhase = "idle" | "starting" | "recording" | "stopping" | "saving";
@@ -140,8 +148,8 @@ const permissionDenied = ref(false);
 const phase = ref<CapturePhase>("idle");
 const elapsed = ref(0);
 const pendingRecording = ref<{ recording: SavedRecording; onDisk: boolean }>();
-const viewRecording = computed(() => pendingRecording.value?.recording || editor.value.recording);
 const busy = computed(() => phase.value !== "idle");
+const viewRecording = computed(() => pendingRecording.value?.recording || (busy.value ? undefined : editor.value.recording));
 const shownStories = computed(() => findStories(stories.value, query.value, filter.value));
 const savedCount = computed(() => stories.value.filter(story => !story.draft).length);
 const playbackFailed = computed(() => !!viewRecording.value && playbackErrorFor(viewRecording.value.filePath));
@@ -154,12 +162,12 @@ const captureLabel = computed(() => ({
 
 const recordHint = computed(() => {
   if (pendingRecording.value) return "原声还没保存，可以回听后重试。";
-  if (editor.value.recording) return "原声已保存在本机。";
   if (phase.value === "recording") return "正在录音，讲完就点下方按钮。";
+  if (viewRecording.value) return "原声已保存在本机。";
   // #ifdef H5
   return "微信小程序可录音；网页可写故事。";
   // #endif
-  return "先讲一讲，最长 5 分钟。录完自动存草稿。";
+  return "先讲一讲，最长 5 分钟。录完自动保存原声。";
 });
 
 onLoad(options => {
@@ -170,7 +178,9 @@ onLoad(options => {
 function loadInitialStories() {
   try {
     stories.value = readStories();
-    editor.value = { ...(stories.value.find(story => story.draft) || newStory()) };
+    const draft = stories.value.find(story => story.draft);
+    editor.value = { ...(draft || newStory()) };
+    if (!draft && stories.value.length >= MAX_STORIES) viewMode.value = "library";
     loadError.value = "";
   } catch {
     loadError.value = "暂时读不到本机故事，请重试。";
@@ -194,19 +204,21 @@ function togglePlayback(path: string) {
 
 function remember(story: Story) {
   const item = storeStory(story);
-  editor.value = { ...item };
   stories.value = [item, ...stories.value.filter(previous => previous.id !== item.id)];
+  return item;
 }
 
-function autosave(): boolean {
+function autosave(includeSaved = false): boolean {
   if (busy.value || pendingRecording.value) return false;
   const story = editor.value;
-  if (!story.draft || (!story.title.trim() && !story.body.trim() && !story.recording)) return true;
+  if (!story.draft && !includeSaved) return true;
+  if (!story.title.trim() && !story.body.trim() && !story.recording) return true;
+  if (!story.draft && !story.body.trim() && !story.recording) return true;
   const previous = stories.value.find(item => item.id === story.id);
   if (previous?.title === story.title.trim() && previous.body === story.body.trim()
     && previous.language === story.language && previous.recording?.filePath === story.recording?.filePath) return true;
   try {
-    remember(story);
+    editor.value = { ...remember(story.draft ? story : { ...story, title: storyTitle(story) }) };
     if (feedback.value?.error) feedback.value = undefined;
     return true;
   } catch {
@@ -217,6 +229,7 @@ function autosave(): boolean {
 
 function openEditor() {
   if (busy.value) return;
+  if (!stories.value.some(item => item.id === editor.value.id) && shelfIsFull()) return;
   stopRecordPlayback();
   viewMode.value = "editor";
 }
@@ -227,9 +240,19 @@ function openLibrary() {
     || previous.body !== editor.value.body.trim() || previous.language !== editor.value.language)) {
     uni.showModal({
       title: "保留故事修改？",
-      content: "你刚刚编辑了故事。点保存保留修改，点取消继续编辑。",
+      content: "你刚刚编辑了故事。点「保存」保留修改，点「不保存」放弃改动并返回列表。",
       confirmText: "保存",
-      success: result => { if (result.confirm) finishStory(); }
+      cancelText: "不保存",
+      success: result => {
+        if (result.confirm) {
+          finishStory();
+        } else {
+          editor.value = { ...previous };
+          feedback.value = undefined;
+          stopRecordPlayback();
+          viewMode.value = "library";
+        }
+      }
     });
     return;
   }
@@ -246,7 +269,14 @@ function resetEditor(story: Story) {
   viewMode.value = "editor";
 }
 
-function startNewStory() { resetEditor(newStory()); }
+function shelfIsFull() {
+  if (stories.value.length < MAX_STORIES) return false;
+  uni.showToast({ title: `已达 ${MAX_STORIES} 篇，请先删除一篇再新建`, icon: "none" });
+  return true;
+}
+function startNewStory() {
+  if (!shelfIsFull()) resetEditor(newStory());
+}
 function editStory(story: Story) { resetEditor(story); }
 function setLanguage(language: StoryLanguage) {
   editor.value.language = language;
@@ -305,7 +335,7 @@ function confirmDelete(story: Story) {
 // #ifdef MP-WEIXIN
 async function toggleRecording() {
   if (phase.value === "recording") { stopCapture(); return; }
-  if (busy.value || viewRecording.value) return;
+  if (busy.value || pendingRecording.value) return;
   stopRecordPlayback();
   permissionDenied.value = false;
   feedback.value = undefined;
@@ -314,18 +344,21 @@ async function toggleRecording() {
   try {
     const session = await startRecord(STORY_MAX_SECONDS, { temporary: true });
     await session.started;
-    if (phase.value === "starting") {
-      phase.value = "recording";
-      const startedAt = Date.now();
-      timer = setInterval(() => { elapsed.value = Math.min(STORY_MAX_SECONDS, Math.floor((Date.now() - startedAt) / 1000)); }, 250);
+    if (phase.value !== "starting") {
+      // The page was hidden before the microphone started.
+      await session.finished;
+      return;
     }
+    phase.value = "recording";
+    const startedAt = Date.now();
+    timer = setInterval(() => { elapsed.value = Math.min(STORY_MAX_SECONDS, Math.floor((Date.now() - startedAt) / 1000)); }, 250);
     const recording = await session.finished;
     clearInterval(timer);
     pendingRecording.value = { recording, onDisk: false };
     await keepRecording();
   } catch (error) {
     permissionDenied.value = error instanceof RecordPermissionError;
-    tell(permissionDenied.value ? "在小程序设置里允许使用麦克风，就可以录故事。" : "这次没有录好，请再试一次。", true);
+    tell(error instanceof Error ? error.message : "这次没有录好，请再试一次。", true);
   } finally {
     clearInterval(timer);
     phase.value = "idle";
@@ -342,11 +375,14 @@ async function keepRecording() {
       pending.recording.filePath = await saveRecordFile(pending.recording.filePath);
       pending.onDisk = true;
     }
-    remember({ ...editor.value, recording: { ...pending.recording } });
+    const edited = editor.value;
+    const original = edited.draft ? edited : stories.value.find(story => story.id === edited.id) ?? edited;
+    const saved = remember({ ...original, recording: { ...pending.recording } });
+    editor.value = edited.draft ? { ...saved } : { ...edited, recording: saved.recording, updatedAt: saved.updatedAt };
     pendingRecording.value = undefined;
-    tell("已存入草稿，可以回听或继续整理。");
+    tell(editor.value.draft ? "已存入草稿，可以回听或继续整理。" : "故事原声已更新，可以回听了。");
   } catch {
-    tell("录音还没存入草稿，请留在此页，点「重试保存录音」。", true);
+    tell("录音还没保存，请留在此页，点「重试保存录音」。", true);
   } finally {
     phase.value = "idle";
   }
@@ -361,11 +397,23 @@ function discardPending() {
       const pending = pendingRecording.value;
       if (!result.confirm || busy.value || !pending) return;
       stopRecordPlayback();
-      if (pending.onDisk) removeStoryAudio(pending.recording.filePath);
+      if (pending.onDisk) removeLocalFile(pending.recording.filePath);
       pendingRecording.value = undefined;
       feedback.value = undefined;
       elapsed.value = 0;
       autosave();
+    }
+  });
+}
+
+function confirmReRecord() {
+  if (busy.value || !editor.value.recording) return;
+  uni.showModal({
+    title: "重新录制原声？",
+    content: "新录音保存成功后会替换原声。",
+    confirmText: "开始重录",
+    success: result => {
+      if (result.confirm && editor.value.recording) void toggleRecording();
     }
   });
 }
@@ -393,7 +441,7 @@ function stopCapture() {
 function leave() {
   stopRecordPlayback();
   stopCapture();
-  if (viewMode.value === "editor") autosave();
+  if (viewMode.value === "editor") autosave(true);
 }
 onHide(leave);
 onUnload(leave);
@@ -418,7 +466,7 @@ onBeforeUnmount(leave);
 .story-starters .studio-note { margin: 2rpx 0 0; font-size: 21rpx; }
 .sheet { margin-top: 18rpx; padding: 24rpx; border: 1rpx solid var(--line); border-radius: 24rpx; background: #fffdf8; }
 .sheet-heading { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; }
-.sheet-title { display: block; font-size: 32rpx; font-weight: 850; line-height: 1.3; }
+.sheet-title { display: block; font-size: 32rpx; font-weight: 800; line-height: 1.3; }
 .timer { flex: none; padding: 10rpx 14rpx; border-radius: 14rpx; background: #f2eee2; color: #5c5241; font-size: 34rpx; font-weight: 800; font-variant-numeric: tabular-nums; }
 .timer.is-recording { background: #fce6e2; color: #983d34; }
 .studio-button { margin-top: 16rpx; width: 100%; border-radius: 18rpx; font-size: 26rpx; }
@@ -439,7 +487,7 @@ onBeforeUnmount(leave);
 .shelf .studio-input { margin: 16rpx 0 12rpx; }
 .shelf-empty { text-align: center; }
 .story-name { min-width: 0; overflow-wrap: anywhere; }
-.draft-tag { flex: none; padding: 5rpx 10rpx; border-radius: 10rpx; color: #6e501f; background: #f7ebcc; font-size: 21rpx; font-weight: 750; }
+.draft-tag { flex: none; padding: 5rpx 10rpx; border-radius: 10rpx; color: #6e501f; background: #f7ebcc; font-size: 21rpx; font-weight: 700; }
 .story-preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 12rpx; color: var(--ink); font-size: 26rpx; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .privacy-note { display: block; padding: 20rpx 0 8rpx; text-align: center; color: var(--muted); font-size: 22rpx; }
 </style>

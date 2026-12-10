@@ -1,8 +1,21 @@
 const assert=require("node:assert/strict"), fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),ts=require("typescript");
 const events={},contexts=[],saved=[],root=path.resolve(__dirname,"../src"),modules=new Map(),storage=new Map();let starts=0,stops=0,startOptions,failSave=false,permissionDenied=false,permissionResolve;
+const wx = {};
 const manager={onStart:fn=>events.start=fn,onStop:fn=>events.stop=fn,onError:fn=>events.error=fn,start(o){starts++;startOptions=o;},stop(){stops++;}};
 const uni={getRecorderManager:()=>manager,getSetting:o=>permissionResolve?permissionResolve(o):o.success({authSetting:{"scope.record":!permissionDenied}}),authorize:o=>o.fail({errMsg:"denied"}),saveFile(o){if(failSave)return o.fail({errMsg:"disk full"});saved.push(o.tempFilePath);o.success({savedFilePath:"/saved/"+saved.length+".mp3"});},getStorageSync:k=>storage.get(k),setStorageSync:(k,v)=>storage.set(k,structuredClone(v)),removeStorageSync:k=>storage.delete(k),createInnerAudioContext(){const e={};const a={volume:1,onPlay:fn=>e.play=fn,onEnded:fn=>e.end=fn,onError:fn=>e.error=fn,stop(){},destroy(){this.destroyed=true;},fire:key=>e[key]?.()};contexts.push(a);return a;}};
-function load(file){if(modules.has(file))return modules.get(file).exports;const module={exports:{}};modules.set(file,module);const source=fs.readFileSync(file,"utf8").replace(/\/\/ #ifdef H5[\s\S]*?\/\/ #endif/g,"");const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;vm.runInNewContext(code,{module,exports:module.exports,require:id=>id==="@/services/audioService"?{configureAudioPlayback(){},getAudioVolume:()=>.4,stopAudio(){}}:id.startsWith("@/")?load(path.resolve(root,id.slice(2)+".ts")):require(id),uni,console,Date,setTimeout,clearTimeout});return module.exports;}
+function load(file){
+  if (modules.has(file)) return modules.get(file).exports;
+  const module = { exports: {} };
+  modules.set(file, module);
+  const source = fs.readFileSync(file, "utf8").replace(/\/\/ #ifdef H5[\s\S]*?\/\/ #endif/g, "");
+  const code = ts.transpileModule(source, { compilerOptions: {module:ts.ModuleKind.CommonJS, target:ts.ScriptTarget.ES2020} }).outputText;
+  function resolve(id) {
+    if (id === "@/services/audioService") return { configureAudioPlayback() {}, getAudioVolume: () => .4, stopAudio() {} };
+    return id.startsWith("@/") ? load(path.resolve(root, id.slice(2) + ".ts")) : require(id);
+  }
+  vm.runInNewContext(code, {module, exports:module.exports, require:resolve, uni, wx, console, Date, setTimeout, clearTimeout});
+  return module.exports;
+}
 (async()=>{
  const svc=load(path.join(root,"services/recordService.ts"));
  const session=await svc.startRecord();assert.equal(starts,1);assert.equal(startOptions.duration,10000);await assert.rejects(svc.startRecord(),/处理/);let started=false;session.started.then(()=>started=true);await Promise.resolve();assert.equal(started,false);events.start();await session.started;assert.equal(started,true);
@@ -26,5 +39,44 @@ function load(file){if(modules.has(file))return modules.get(file).exports;const 
  svc.playRecord("first.mp3");const old=contexts[0];assert.equal(old.volume,.4);old.fire("play");assert.equal(svc.recordPlaybackState.value.phase,"playing");svc.playRecord("second.mp3");old.fire("error");assert.equal(svc.recordPlaybackState.value.phase,"loading");contexts[1].fire("play");contexts[1].fire("end");assert.equal(svc.recordPlaybackState.value.phase,"ended");svc.stopRecordPlayback();assert.equal(svc.recordPlaybackState.value.phase,"idle");
  const progress=load(path.join(root,"services/progressService.ts"));const source={bookId:"book_a_001",sentence:"Hello!",audioUrl:"/lost.mp3",durationSeconds:2};const oldRecord=progress.saveRepeatRecord(source);progress.flushLearningState();const repaired=progress.mergeRepeatRecords([{...oldRecord,audioUrl:"/restored.mp3"}],true);assert.equal(repaired.added,0);assert.equal(repaired.repaired,1);assert.equal(progress.getRepeatRecords().length,1);assert.equal(progress.getRepeatRecords()[0].audioUrl,"/restored.mp3");progress.flushLearningState();
  for(let i=0;i<35;i++)progress.saveRepeatRecord({...source,bookId:'speech:zh-'+i,durationSeconds:90});assert.equal(progress.getRepeatRecords().length,30);assert.equal(progress.getRepeatRecords()[0].bookId,'speech:zh-34');
- console.log("Capture checks passed: wait for native start, double-start guard, 10/30/90/300-second native limits, one manual save, automatic stop save, errors/retry, permission cancellation, early stop, playback state/volume/stale callbacks, lost-record repair and 30-record retention.");
+ progress.flushLearningState();
+ const removed = [];
+ uni.removeSavedFile = ({filePath}) => removed.push(filePath);
+ const oldest = progress.getRepeatRecords().at(-1);
+ const repairedPath = "/saved/repaired-again.mp3";
+ progress.mergeRepeatRecords([{...oldest, audioUrl:repairedPath}], true);
+ progress.flushLearningState();
+ assert.ok(!removed.includes(oldest.audioUrl), "Shared audio must remain while any retained record references it");
+ const write = uni.setStorageSync;
+ uni.setStorageSync = () => { throw Error("index full"); };
+ progress.saveRepeatRecord({...source, bookId:"speech:new"});
+ assert.equal(progress.flushLearningState(), false);
+ assert.ok(storage.get("little_english_book_progress").repeatRecords.some(item => item.audioUrl === repairedPath));
+ assert.ok(!removed.includes(repairedPath), "The persisted index still needs the old file after a failed write");
+ uni.setStorageSync = write;
+ const storageUtils = load(path.join(root, "utils/storage.ts"));
+ assert.equal(storageUtils.retryStorageWrites(), true);
+ assert.ok(removed.includes(repairedPath));
+ assert.ok(!removed.includes(source.audioUrl));
+ const remove = uni.removeStorageSync;
+ uni.removeStorageSync = () => { throw Error("storage busy"); };
+ assert.equal(progress.clearLearningData(), false);
+ assert.ok(!removed.includes(source.audioUrl), "Failed clear preserves the only audio copy");
+ uni.removeStorageSync = remove;
+ assert.equal(progress.clearLearningData(), true);
+ assert.equal(removed.filter(p => p === source.audioUrl).length, 1);
+ uni.getFileSystemManager = () => ({ saveFile(options) { options.success({savedFilePath:"/saved/native.mp3"}); } });
+ assert.equal(await svc.saveRecordFile("/tmp/native.mp3"), "/saved/native.mp3");
+ uni.getFileSystemManager = () => ({ saveFile() { throw Error("native failure"); } });
+ await assert.rejects(svc.saveRecordFile("/tmp/native.mp3"), error => error instanceof svc.RecordSaveError && error.tempFilePath === "/tmp/native.mp3");
+ wx.requirePrivacyAuthorize = options => options.fail();
+ await assert.rejects(svc.startRecord(), error => !(error instanceof svc.RecordPermissionError) && /隐私/.test(error.message));
+ let consent;
+ wx.requirePrivacyAuthorize = options => { consent = options; };
+ const canceled = svc.startRecord();
+ svc.cancelPendingRecord();
+ uni.getSetting = () => { throw Error("Microphone settings were requested after cancellation"); };
+ consent.success();
+ await assert.rejects(canceled, /已取消/);
+ console.log("Capture checks passed: native start/stop, bounded duration, permissions, recording and playback, native file save/retry and cleanup only after a durable index update.");
 })().catch(e=>{console.error(e);process.exitCode=1;});

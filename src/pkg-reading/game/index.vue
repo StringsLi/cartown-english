@@ -61,6 +61,7 @@ import { onLoad } from "@dcloudio/uni-app";
 import AudioButton from "@/components/AudioButton.vue";
 import BigButton from "@/components/BigButton.vue";
 import { resolveBookId, getBookById, getBookWords, getTodayBook } from "@/services/bookService";
+import { stopAudio } from "@/services/audioService";
 import { saveGameRecord } from "@/services/progressService";
 import type { Word } from "@/types/book";
 import { usePageShare } from "@/composables/usePageShare";
@@ -116,6 +117,7 @@ function nextQuestion() {
     return;
   }
 
+  stopAudio();
   if (isLastQuestion.value) {
     finishGame();
     return;
@@ -140,6 +142,7 @@ function finishGame() {
 }
 
 function restartGame() {
+  stopAudio();
   round.value += 1;
   questionIndex.value = 0;
   selectedWord.value = "";

@@ -113,7 +113,9 @@ export function getPlaygroundSummary(heardIds: string[], now = Date.now()) {
   const words = getPlaygroundLearning().words;
   return { heard: new Set(heardIds.filter(id => wordKeys.has(id))).size, independent: Object.values(words).filter(w => w.correct > 0).length, review: getReviewWordIds(now).length };
 }
-export function clearPlaygroundLearning(): void {
+export function clearPlaygroundLearning(): boolean {
+  if (!removeStorage(KEY)) return false;
   if (timer) clearTimeout(timer);
-  timer = null; cached = null; removeStorage(KEY);
+  timer = null; cached = null;
+  return true;
 }

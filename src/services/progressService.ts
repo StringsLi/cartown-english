@@ -1,15 +1,18 @@
 import { mockBooks } from "@/mock/books";
 import type { GameRecord, ReadStatus, RepeatRecord, UserProgress } from "@/types/book";
 import { formatDateTime, isYesterday, todayKey } from "@/utils/date";
-import { getStorage, removeStorage, setStorage } from "@/utils/storage";
+import { getStorage, removeLocalFile, removeStorage, setStorage } from "@/utils/storage";
 
 const STORAGE_KEY = "little_english_book_progress";
 const DEFAULT_USER_ID = "local_child";
 const MAX_REPEAT_RECORDS = 30;
+const MAX_GAME_RECORDS = 100;
+const MAX_READING_DAYS = 90;
 const DEBOUNCE_MS = 300;
 
 let cachedState: LearningState | null = null;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
+const obsoleteRecordFiles = new Set<string>();
 
 export interface LearningState {
   userId: string;
@@ -76,10 +79,7 @@ export function getLearningState(): LearningState {
 export function saveLearningState(state: LearningState): void {
   cachedState = state;
   if (saveTimer) clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    if (cachedState) setStorage(STORAGE_KEY, cachedState);
-    saveTimer = null;
-  }, DEBOUNCE_MS);
+  saveTimer = setTimeout(flushLearningState, DEBOUNCE_MS);
 }
 
 export function flushLearningState(): boolean {
@@ -87,10 +87,16 @@ export function flushLearningState(): boolean {
     clearTimeout(saveTimer);
     saveTimer = null;
   }
-  if (cachedState) {
-    return setStorage(STORAGE_KEY, cachedState);
-  }
-  return true;
+  const state = cachedState;
+  if (!state) return true;
+  return setStorage(STORAGE_KEY, state, () => {
+    if (!obsoleteRecordFiles.size) return;
+    const kept = new Set(state.repeatRecords.map(record => record.audioUrl));
+    for (const path of obsoleteRecordFiles) {
+      if (!kept.has(path)) removeLocalFile(path);
+    }
+    obsoleteRecordFiles.clear();
+  });
 }
 
 export function updateChildNickname(childNickname: string): boolean {
@@ -169,7 +175,11 @@ export function saveRepeatRecord(record: Omit<RepeatRecord, "userId" | "createdA
     ...record
   };
 
-  state.repeatRecords = [nextRecord, ...state.repeatRecords].slice(0, MAX_REPEAT_RECORDS);
+  const nextRecords = [nextRecord, ...state.repeatRecords];
+  const kept = nextRecords.slice(0, MAX_REPEAT_RECORDS);
+  const dropped = nextRecords.slice(MAX_REPEAT_RECORDS);
+  state.repeatRecords = kept;
+  for (const record of dropped) obsoleteRecordFiles.add(record.audioUrl);
   saveLearningState(state);
 
   return nextRecord;
@@ -182,12 +192,14 @@ export function getRepeatRecords(): RepeatRecord[] {
 export function mergeRepeatRecords(records: RepeatRecord[], repairExisting = false): { added: number; total: number; repaired: number } {
   const state = getLearningState();
   let repaired = 0;
+  const replacedAudioUrls: string[] = [];
   if (repairExisting) {
     const replacements = new Map(records.map(r => [repeatRecordKey(r), r]));
     state.repeatRecords = state.repeatRecords.map(existing => {
       const replacement = replacements.get(repeatRecordKey(existing));
       if (!replacement || replacement.audioUrl === existing.audioUrl) return existing;
       repaired += 1;
+      replacedAudioUrls.push(existing.audioUrl);
       return { ...existing, audioUrl: replacement.audioUrl, durationSeconds: replacement.durationSeconds };
     });
   }
@@ -199,9 +211,13 @@ export function mergeRepeatRecords(records: RepeatRecord[], repairExisting = fal
     return true;
   });
 
-  state.repeatRecords = [...incoming, ...state.repeatRecords]
-    .sort((first, second) => second.createdAt.localeCompare(first.createdAt))
-    .slice(0, MAX_REPEAT_RECORDS);
+  const sorted = [...incoming, ...state.repeatRecords]
+    .sort((first, second) => second.createdAt.localeCompare(first.createdAt));
+  const kept = sorted.slice(0, MAX_REPEAT_RECORDS);
+  const dropped = sorted.slice(MAX_REPEAT_RECORDS);
+  state.repeatRecords = kept;
+  for (const url of replacedAudioUrls) obsoleteRecordFiles.add(url);
+  for (const record of dropped) obsoleteRecordFiles.add(record.audioUrl);
   saveLearningState(state);
 
   const savedKeys = new Set(state.repeatRecords.map(repeatRecordKey));
@@ -218,7 +234,7 @@ export function saveGameRecord(record: Omit<GameRecord, "userId" | "createdAt">)
     ...record
   };
 
-  state.gameRecords.unshift(nextRecord);
+  state.gameRecords = [nextRecord, ...state.gameRecords].slice(0, MAX_GAME_RECORDS);
   saveLearningState(state);
 
   return nextRecord;
@@ -240,9 +256,12 @@ export function getHomeStats(): HomeStats {
     .sort()
     .at(-1);
 
+  const today = todayKey();
+  const activeStreak = state.lastStudyDate === today || isYesterday(state.lastStudyDate) ? state.streakDays : 0;
+
   return {
-    todayCompleted: state.lastStudyDate === todayKey(),
-    streakDays: state.streakDays,
+    todayCompleted: state.lastStudyDate === today,
+    streakDays: activeStreak,
     readBookCount: state.readBookIds.length,
     learnedWordCount: learnedWords.size,
     lastReadAt: latest,
@@ -258,6 +277,12 @@ export function addReadingDuration(durationSeconds: number): void {
   const state = getLearningState();
   const dateKey = todayKey();
   state.readingSecondsByDate[dateKey] = (state.readingSecondsByDate[dateKey] ?? 0) + seconds;
+  const recentKeys = Object.keys(state.readingSecondsByDate).sort().slice(-MAX_READING_DAYS);
+  if (Object.keys(state.readingSecondsByDate).length > MAX_READING_DAYS) {
+    const pruned: Record<string, number> = {};
+    recentKeys.forEach((key) => { pruned[key] = state.readingSecondsByDate[key]; });
+    state.readingSecondsByDate = pruned;
+  }
   markStudy(state);
   saveLearningState(state);
 }
@@ -283,13 +308,18 @@ export function getRecentProgress(limit = 3): UserProgress[] {
     .slice(0, limit);
 }
 
-export function clearLearningData(): void {
+export function clearLearningData(): boolean {
+  const previous = getLearningState();
+  if (!removeStorage(STORAGE_KEY)) return false;
+  for (const record of previous.repeatRecords) obsoleteRecordFiles.add(record.audioUrl);
+  for (const path of obsoleteRecordFiles) removeLocalFile(path);
+  obsoleteRecordFiles.clear();
   cachedState = null;
   if (saveTimer) {
     clearTimeout(saveTimer);
     saveTimer = null;
   }
-  removeStorage(STORAGE_KEY);
+  return true;
 }
 
 function touchStudyStreak(state: LearningState): void {

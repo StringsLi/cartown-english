@@ -40,4 +40,4 @@ export const lifeRoutines: LifeRoutine[] = [
     { id: "bed-night", english: "Good night. Sweet dreams.", chinese: "晚安，做个好梦。", action: "互道晚安，把手机放到一边，结束今天的小活动。" }
   ] }
 ];
-export const routineAudio = (id: string) => `/pkg-family/static/audio/${id}.wav`;
+export const routineAudio = (id: string) => `/pkg-family/static/audio/${id}.mp3`;

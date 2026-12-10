@@ -41,18 +41,22 @@ const plain = value => JSON.parse(JSON.stringify(value));
   for (const track of catalog.listeningTracks) assert.ok(fs.existsSync(path.join(root, track.audio)), track.audio);
   for (const step of steps) {
     const file = fs.readFileSync(path.join(root, catalog.routineAudio(step.id)));
-    assert.equal(file.toString('ascii', 0, 4), 'RIFF'); assert.equal(file.toString('ascii', 8, 12), 'WAVE'); assert.ok(file.length <= 200 * 1024);
-    let pcm, format;
-    for (let offset = 12; offset + 8 <= file.length;) {
-      const size = file.readUInt32LE(offset + 4), type = file.toString('ascii', offset, offset + 4);
-      if (type === 'data') pcm = file.subarray(offset + 8, offset + 8 + size);
-      if (type === 'fmt ') format = file.subarray(offset + 8, offset + 8 + size);
-      offset += 8 + size + size % 2;
+    assert.equal(file.toString('ascii', 0, 3), 'ID3', 'Routine MP3 must include an ID3 header');
+    assert.ok(file.length >= 1024 && file.length <= 200 * 1024, 'Routine MP3 size within budget');
+    let offset = 10 + ((file[6] & 127) << 21) + ((file[7] & 127) << 14) + ((file[8] & 127) << 7) + (file[9] & 127);
+    let frames = 0;
+    while (offset + 4 <= file.length) {
+      if (file[offset] !== 255 || (file[offset + 1] & 224) !== 224) { offset++; continue; }
+      const version = (file[offset + 1] >> 3) & 3, layer = (file[offset + 1] >> 1) & 3, rateIndex = (file[offset + 2] >> 2) & 3, bitrateIndex = file[offset + 2] >> 4;
+      if (version === 1 || layer !== 1 || rateIndex === 3 || bitrateIndex === 0 || bitrateIndex === 15) { offset++; continue; }
+      const rate = [44100, 48000, 32000][rateIndex] / (version === 3 ? 1 : version === 2 ? 2 : 4);
+      const bitrate = (version === 3 ? [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320] : [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 128, 144, 160])[bitrateIndex] * 1000;
+      const size = Math.floor((version === 3 ? 144 : 72) * bitrate / rate) + ((file[offset + 2] >> 1) & 1);
+      if (offset + size > file.length) break;
+      frames++;
+      offset += size;
     }
-    assert.equal(format.readUInt16LE(0), 1); assert.equal(format.readUInt16LE(2), 1); assert.equal(format.readUInt32LE(4), 16000); assert.equal(format.readUInt16LE(14), 16);
-    assert.ok(pcm.length > 16000, 'Speech cannot be an empty WAV header');
-    let peak = 0; for (let i = 0; i < pcm.length; i += 2) peak = Math.max(peak, Math.abs(pcm.readInt16LE(i)));
-    assert.ok(peak > 300, 'Speech cannot be silent');
+    assert.ok(frames >= 20, 'Routine MP3 must contain valid spoken audio frames');
   }
   const routines = r.load('pkg-family/services/routineService');
   assert.equal(routines.setRoutineStep('bad', true), false);
@@ -144,5 +148,5 @@ const plain = value => JSON.parse(JSON.stringify(value));
   clear.load('services/cartownProgressService').clearCartownProgress(); assert.equal(clear.storage.has(routines.ROUTINE_KEY), false); assert.equal(clear.storage.has(engine.LISTENING_KEY), false);
   const routes = JSON.parse(fs.readFileSync(path.join(root, 'pages.json'))).subPackages.find(item => item.root === 'pkg-family');
   assert.deepEqual(routes.pages.map(page => page.path), ['listen/index', 'routines/index']);
-  console.log('Family checks passed: 16 tracks, 18 non-silent WAVs, daily deduplication/undo/rollover, 90-calendar-day cleanup/save retry, uninterrupted queue editing/loading, queue order/empty/resume, stale events/cancellation, timer/pause/repeat/wrap/end, retry position/timeout, disposal and reset.');
+  console.log('Family checks passed: 16 tracks, 18 compact valid MP3s, daily deduplication/undo/rollover, 90-calendar-day cleanup/save retry, uninterrupted queue editing/loading, queue order/empty/resume, stale events/cancellation, timer/pause/repeat/wrap/end, retry position/timeout, disposal and reset.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

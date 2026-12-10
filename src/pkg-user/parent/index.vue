@@ -138,7 +138,6 @@ import { mockBooks } from "@/mock/books";
 import { getCartownProgress } from "@/services/cartownProgressService";
 import { playgroundTopics, playgroundWordCount } from "@/mock/playground";
 import { deliveryMissions, roleplayScenes } from "@/mock/adventures";
-import { highResolutionAsset } from "@/services/assetService";
 import { getCurrentWeekActivity, getHomeStats, getLearningState } from "@/services/progressService";
 import { usePageShare } from "@/composables/usePageShare";
 

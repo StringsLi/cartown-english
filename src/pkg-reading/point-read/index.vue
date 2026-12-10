@@ -11,14 +11,8 @@
     </view>
 
     <view v-if="currentPage" class="point-scene soft-card">
-      <VehicleStoryArt
-        v-if="currentPage.vehicleStoryId === 'red-car'"
-        class="point-scene__image"
-        :story-id="currentPage.vehicleStoryId"
-        :page-index="currentPage.pageIndex"
-      />
       <CachedImage
-        v-else-if="!imageFailed || !currentPage.vehicleStoryId"
+        v-if="!imageFailed || !currentPage.vehicleStoryId"
         class="point-scene__image"
         :src="currentPage.image"
         mode="aspectFill"

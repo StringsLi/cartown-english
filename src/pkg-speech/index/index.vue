@@ -19,9 +19,9 @@
     </view>
     <view class="speech-section">
       <view class="section-head"><text class="section-title">记住三件小事</text><button role="button" :aria-pressed="showText" @tap="showText = !showText">{{ showText ? '收起全文 ↑' : '展开演讲稿 ↓' }}</button></view>
-      <view class="cue-cards"><view v-for="(cue,index) in lesson.cues" :key="cue"><text>{{ index + 1 }}</text><text>{{ cue }}</text></view></view>
+      <view class="cue-cards"><view v-for="(cue,index) in lesson.cues" :key="`${lesson.id}-cue-${index}`"><text>{{ index + 1 }}</text><text>{{ cue }}</text></view></view>
       <text class="speech-note">可以照着说，也可以换成自己的故事。先说喜欢的几句就很好。</text>
-      <view v-if="showText" class="speech-script"><view v-for="(paragraph,index) in lesson.paragraphs" :key="paragraph"><text class="paragraph-number">{{ index + 1 }} / {{ lesson.paragraphs.length }}</text><text class="paragraph-text" :class="{'paragraph-text--english':state.language === 'en'}">{{ paragraph }}</text><text v-if="showMeaning && lesson.meanings[index]" class="speech-note">{{ lesson.meanings[index] }}</text></view></view>
+      <view v-if="showText" class="speech-script"><view v-for="(paragraph,index) in lesson.paragraphs" :key="`${lesson.id}-p-${index}`"><text class="paragraph-number">{{ index + 1 }} / {{ lesson.paragraphs.length }}</text><text class="paragraph-text" :class="{'paragraph-text--english':state.language === 'en'}">{{ paragraph }}</text><text v-if="showMeaning && lesson.meanings[index]" class="speech-note">{{ lesson.meanings[index] }}</text></view></view>
       <button v-if="state.language === 'en' && showText" role="button" class="quiet-button" :aria-pressed="showMeaning" @tap="showMeaning = !showMeaning">{{ showMeaning ? '收起中文提示' : '给家长看中文提示' }}</button>
     </view>
     <view id="speech-record" class="speech-section record-card" :class="{'record-card--active':state.recording === 'recording'}">
@@ -76,7 +76,16 @@ function clock(value: number) { const seconds=Math.max(0,Math.floor(value)); ret
 function choose(id: string) { practice.choose(id); dayStatus.value = speechDay(); }
 function changeLanguage(language: SpeechLanguage) { practice.changeLanguage(language); showText.value = false; showMeaning.value = false; dayStatus.value = speechDay(); }
 function replay() { if (replayActive.value) stopRecordPlayback(); else practice.replay(); }
-function openSettings() { uni.openSetting({}); }
+function openSettings() {
+  uni.openSetting({
+    success: result => {
+      if (result.authSetting["scope.record"]) practice.clearPermissionDenied();
+    },
+    fail: () => {
+      uni.showToast({ title: "请在微信小程序设置中开启麦克风", icon: "none" });
+    }
+  });
+}
 function restoreVolume() { setAudioVolume(1); void practice.listen(); }
 function openRecordings() { if (!practice.busy()) { practice.stopSample(); stopRecordPlayback(); navigate({url:'/pkg-reading/recordings/index'}); } }
 let refreshTimer: ReturnType<typeof setInterval> | undefined;

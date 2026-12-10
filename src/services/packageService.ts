@@ -36,6 +36,8 @@ export async function ensureMediaPackage(source: string): Promise<void> {
       else if (name === "pkg-speech") load = require.async("../pkg-speech/static/media-ready.js");
       else if (name === "pkg-voice") load = require.async("../pkg-voice/static/media-ready.js");
       else if (name === "pkg-phrases") load = require.async("../pkg-phrases/static/media-ready.js");
+      else if (name === "pkg-world") load = require.async("../pkg-world/static/media-ready.js");
+      else if (name === "pkg-buddy") load = require.async("../pkg-buddy/static/media-ready.js");
       else throw new Error("Open this world before using its media");
       void load.then(() => finish(), error => finish(error || new Error("Media package loading failed")));
     } catch (error) { finish(error); }

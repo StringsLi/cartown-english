@@ -48,7 +48,7 @@ function runtime() {
     result.life.onLoad?.forEach(fn => fn(query)); result.life.onShow?.forEach(fn => fn());
     return result;
   }
-  return { load, page, storage, failKeys, calls, toasts, modules,
+  return { load, page, storage, failKeys, calls, toasts, modules, uni,
     play: () => pendingAudio?.onStarted?.(), callback: () => pendingAudio?.onStarted,
     volume: value => volume = value, tomorrow: () => now += 86400000,
     flush: ms => { for (const [id, timer] of [...timers]) if (timer.ms === ms) { timers.delete(id); timer.fn(); } }
@@ -76,6 +76,28 @@ assert.deepEqual(JSON.parse(JSON.stringify(utils.getStorage('first'))), { count:
 saving.failKeys.delete('first'); assert.equal(utils.retryStorageWrites(), false); assert.equal(utils.unsavedStorageCount.value, 1);
 utils.removeStorage('second'); assert.equal(utils.unsavedStorageCount.value, 0);
 assert.equal(utils.retryStorageWrites(), true); assert.equal(saving.storage.has('second'), false, 'clear cancels a pending write');
+
+const clearing = runtime(), shelfKey = 'cartown_story_library_v1';
+const settings = clearing.page('pkg-user/profile/index.vue', ['clearData']);
+const deletedFiles = [];
+clearing.storage.set(shelfKey, [{ recording: { filePath: '/saved/story.mp3' } }]);
+clearing.uni.removeSavedFile = ({ filePath }) => deletedFiles.push(filePath);
+const remove = clearing.uni.removeStorageSync;
+clearing.uni.removeStorageSync = key => {
+  if (key === shelfKey) throw Error('storage busy');
+  remove(key);
+};
+settings.clearData();
+clearing.calls.at(-1).modal.success({ confirm: true });
+assert.equal(clearing.toasts.at(-1).icon, 'none');
+assert.ok(clearing.storage.has(shelfKey));
+assert.deepEqual(deletedFiles, []);
+clearing.uni.removeStorageSync = remove;
+settings.clearData();
+clearing.calls.at(-1).modal.success({ confirm: true });
+assert.equal(clearing.toasts.at(-1).icon, 'success');
+assert.equal(clearing.storage.has(shelfKey), false);
+assert.deepEqual(deletedFiles, ['/saved/story.mp3']);
 
 const game = runtime(), fields = ['topic', 'mode', 'wordIndex', 'currentItem', 'choices', 'answered', 'promptHeard', 'questionIndex',
   'dailyJourney', 'dailyCount', 'showDailyMilestone', 'playWord', 'selectWord', 'playPrompt', 'choose', 'next', 'switchMode',

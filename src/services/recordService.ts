@@ -1,5 +1,10 @@
 import { readonly, ref } from "vue";
 import { configureAudioPlayback, getAudioVolume, stopAudio } from "@/services/audioService";
+import { getLocalFileSystem } from "@/utils/storage";
+
+declare const wx: {
+  requirePrivacyAuthorize?(options: { success?(): void; fail?(error: unknown): void }): void;
+} | undefined;
 
 export interface SavedRecording { filePath: string; durationSeconds: number }
 export interface RecordSession { started: Promise<void>; finished: Promise<SavedRecording> }
@@ -40,7 +45,10 @@ function getRecorderManager(): UniApp.RecorderManager {
       }
       finally { if (active === session) active = null; }
     });
-    recorderManager.onError(() => failCapture(new Error("录音中断，请检查麦克风后再试一次")));
+    recorderManager.onError((error?: unknown) => {
+      if (error) console.warn("Recorder error:", error);
+      failCapture(new Error("录音中断，请检查麦克风后再试一次"));
+    });
   }
   return recorderManager;
 }
@@ -57,7 +65,7 @@ export async function startRecord(maxSeconds = 10, { temporary = false } = {}): 
   // #endif
   const version = ++startVersion; pendingStart = true;
   try {
-    await ensureRecordPermission();
+    await ensureRecordPermission(version);
     if (version !== startVersion) throw new Error("已取消开始录音");
     const manager = getRecorderManager(); stopRecordPlayback(); stopAudio();
     let resolveStart!: () => void, rejectStart!: (e: unknown) => void;
@@ -99,12 +107,38 @@ export function stopRecordPlayback(): void {
 }
 export class RecordPermissionError extends Error { constructor() { super("需要允许使用麦克风才能录音"); } }
 export class RecordSaveError extends Error { durationSeconds?: number; constructor(public tempFilePath: string) { super("录音已结束，但还没保存好，可以重新保存"); } }
-async function ensureRecordPermission(): Promise<void> {
+async function ensureRecordPermission(version: number): Promise<void> {
+  if (typeof wx !== "undefined" && typeof wx?.requirePrivacyAuthorize === "function") {
+    await new Promise<void>((resolve, reject) => {
+      wx.requirePrivacyAuthorize!({
+        success: () => resolve(),
+        fail: () => reject(new Error("请先同意小程序隐私保护指引，再点录音"))
+      });
+    });
+  }
+  if (version !== startVersion) throw new Error("已取消开始录音");
   const setting = await new Promise<UniApp.GetSettingSuccessResult>((resolve,reject) => uni.getSetting({ success: resolve, fail: reject }));
+  if (version !== startVersion) throw new Error("已取消开始录音");
   if (setting.authSetting["scope.record"]) return;
   try { await new Promise<void>((resolve,reject) => uni.authorize({ scope: "scope.record", success: () => resolve(), fail: reject })); }
   catch { throw new RecordPermissionError(); }
 }
 export function saveRecordFile(tempFilePath: string): Promise<string> {
-  return new Promise((resolve,reject) => uni.saveFile({ tempFilePath, success: result => resolve(result.savedFilePath), fail: () => reject(new RecordSaveError(tempFilePath)) }));
+  return new Promise((resolve, reject) => {
+    const fail = () => reject(new RecordSaveError(tempFilePath));
+    const options = {
+      tempFilePath, fail,
+      success(result: { savedFilePath: string }) {
+        if (result.savedFilePath) resolve(result.savedFilePath);
+        else fail();
+      }
+    };
+    try {
+      const fsManager = getLocalFileSystem();
+      if (typeof fsManager?.saveFile === "function") fsManager.saveFile(options);
+      else uni.saveFile(options);
+    } catch {
+      fail();
+    }
+  });
 }

@@ -21,7 +21,7 @@ export function toggleFavoriteWord(key: string): string[] {
   return next;
 }
 
-export function clearFavoriteWords(): void { removeStorage(KEY); }
+export function clearFavoriteWords(): boolean { return removeStorage(KEY); }
 
 export function getWordbookEntries(heardIds: string[], words: Record<string, WordPractice>, favorites: string[], reviewIds: string[]) {
   const heard = new Set(heardIds), starred = new Set(favorites), due = new Set(reviewIds);

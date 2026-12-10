@@ -75,6 +75,9 @@
       <text class="completion-card__en">You did it!</text>
       <text class="completion-card__cn">今天的绘本读完啦，已经记录到成长报告。</text>
       <view class="completion-card__actions">
+        <view class="completion-card__game">
+          <BigButton label="玩听词小游戏" @tap="goGame" />
+        </view>
         <BigButton label="再读一遍" variant="warm" @tap="restartReading" />
         <BigButton label="返回详情" variant="ghost" @tap="goDetail" />
       </view>
@@ -226,7 +229,11 @@ function goPointRead() {
 
 function goRepeat() {
   const sentence = encodeURIComponent(currentPage.value?.sentence ?? book.value.targetSentence);
-  navigate({ url: `/pkg-reading/repeat/index?bookId=${book.value.id}&sentence=${sentence}` });
+  navigate({ url: `/pkg-speaking/record/index?bookId=${book.value.id}&sentence=${sentence}` });
+}
+
+function goGame() {
+  navigate({ url: `/pkg-reading/game/index?bookId=${book.value.id}` });
 }
 
 function goDetail() {
@@ -475,5 +482,9 @@ function goDetail() {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14rpx;
   margin-top: 22rpx;
+}
+
+.completion-card__game {
+  grid-column: 1 / -1;
 }
 </style>

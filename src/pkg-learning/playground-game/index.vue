@@ -188,7 +188,7 @@ function goNextTopic() { stopAudio(); navigate({ url: `/pkg-learning/playground-
 .game-heading .page-subtitle { font-size: 24rpx; }
 .mode-tabs { display: flex; gap: 8rpx; padding: 8rpx; margin: 26rpx 0; border-radius: 24rpx; background: #eee8de; }
 .mode-tabs button { display: flex; align-items: center; justify-content: center; flex: 1; min-height: 68rpx; font-size: 25rpx; font-weight: 800; border-radius: 18rpx; color: #988b7c; }
-.mode-tabs .mode-tabs__active { background: #fffdf9; color: $color-primary-dark; box-shadow: 0 4rpx 12rpx #7461420a; }
+.mode-tabs .mode-tabs__active { background: #fffdf9; color: $color-primary-dark; box-shadow: 0 4rpx 12rpx rgba(116, 97, 66, 0.04); }
 .flashcard { padding: 24rpx; border-radius: 32rpx; text-align: center; }
 .flashcard__top { display: flex; justify-content: space-between; font-size: 20rpx; color: #8c7c6e; }
 .flashcard__picture { display: block; width: 100%; margin: 18rpx 0 0; }

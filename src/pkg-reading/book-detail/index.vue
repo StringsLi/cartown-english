@@ -4,8 +4,8 @@
     <AudioFeedback />
     <view class="detail-hero">
       <view class="detail-cover soft-card">
-        <RedCarMascot v-if="book.vehicleStoryId === 'red-car'" class="detail-cover__image" />
-        <CachedImage v-else class="detail-cover__image" :src="book.cover" :alt="book.title" mode="aspectFill" />
+        <CachedImage v-if="!coverFailed || book.vehicleStoryId !== 'red-car'" class="detail-cover__image" :src="book.cover" :alt="book.title" mode="aspectFill" @error="coverFailed = true" />
+        <RedCarMascot v-else class="detail-cover__image" />
       </view>
 
       <view class="detail-intro">
@@ -61,6 +61,7 @@ import { usePageShare } from "@/composables/usePageShare";
 
 usePageShare();
 const bookId = ref(getTodayBook().id);
+const coverFailed = ref(false);
 const book = computed(() => getBookById(bookId.value) ?? getTodayBook());
 const goalPage = computed(() => getBookPages(book.value.id).find(page => page.sentence === book.value.targetSentence));
 const words = computed(() => getBookWords(book.value.id));
@@ -74,6 +75,7 @@ const readingButtonLabel = computed(() => resumePage.value > 1 ? `继续阅读 �
 onLoad((query) => {
   const params = query as Record<string, string | undefined>;
   bookId.value = resolveBookId(params.bookId);
+  coverFailed.value = false;
 });
 
 function startReading() {

@@ -11,7 +11,7 @@
       <text class="vehicle-books-count">{{ vehicleBooks.length }} 本</text>
     </view>
 
-    <view class="vehicle-books-hero soft-card">
+    <view class="vehicle-books-hero soft-card" role="button" aria-label="打开本周推荐绘本 Red Car Comes Home" @tap="goBookDetail(featuredBook)">
       <view class="vehicle-books-hero__art"><CachedImage :src="featuredBook.cover" mode="aspectFill" /></view>
       <view class="vehicle-books-hero__copy">
         <text class="vehicle-books-hero__eyebrow">本周推荐</text>

@@ -47,13 +47,14 @@ export function createSpeechPractice() {
     if (state.value.sample === 'loading') { stopSample(); state.value.note = '已取消加载，可以再听一次。'; return; }
     stopSample(); const request = token, lesson = current();
     state.value.sample = 'loading'; state.value.position = 0; state.value.note = '正在准备一分钟示范…';
+    const sourceUrl = speechAudioSource(lesson);
     const fail = () => {
       if (request !== token || disposed) return;
-      stopSample(); invalidateCachedMedia(lesson.audio); state.value.sample = 'error'; state.value.note = '声音暂时没播出来，点听示范重试。';
+      stopSample(); invalidateCachedMedia(sourceUrl); state.value.sample = 'error'; state.value.note = '声音暂时没播出来，点听示范重试。';
     };
     timeout = setTimeout(fail, 20000);
     try {
-      const source = await resolveCachedMedia(speechAudioSource(lesson), 'audio');
+      const source = await resolveCachedMedia(sourceUrl, 'audio');
       if (request !== token || disposed || !visible) return;
       configureAudioPlayback(); const context = uni.createInnerAudioContext(); audio = context;
       const active = () => request === token && audio === context && !disposed;
@@ -126,7 +127,11 @@ export function createSpeechPractice() {
     else if (state.value.recording === 'starting') void stopRecord().catch(() => {});
   }
   function show() { visible = true; refresh(); }
+  function clearPermissionDenied() {
+    state.value.permissionDenied = false;
+    state.value.note = state.value.ready ? '麦克风权限已开启，现在可以开始录音啦。' : '先完整听一遍，再录下自己的表达。';
+  }
   function dispose() { hide(); disposed = true; }
   refresh();
-  return { state, current, busy, refresh, choose, changeLanguage, listen, record, retrySave, replay, hide, show, dispose, stopSample };
+  return { state, current, busy, refresh, choose, changeLanguage, listen, record, retrySave, replay, clearPermissionDenied, hide, show, dispose, stopSample };
 }

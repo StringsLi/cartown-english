@@ -57,18 +57,14 @@ function clearCache() {
 function clearData() {
   uni.showModal({
     title: "清除学习记录？",
-    content: "将清除昵称、绘本进度、录音索引、游戏记录、主题星星、国家探索记录、词汇收藏、太空护照、生活陪玩记录、陪听列表和每日演说记录。请先导出录音与备份；音量设置保留。此操作无法撤销。",
+    content: "将清除昵称、学习进度、收藏、陪听列表、录音小册和「我的故事」。「我的故事」的文字和原声将永久删除。录音小册的备份仅包含跟读和演说录音。",
     confirmText: "确认清除",
     confirmColor: "#b95f3d",
     success(result) {
       if (!result.confirm) return;
-      clearLearningData();
-      clearCartownProgress();
-      clearFavoriteWords();
-      uni.removeStorageSync("cartown_explored_countries");
-      uni.removeStorageSync("cartown_daily_countries");
+      const cleared = [clearLearningData(), clearCartownProgress(), clearFavoriteWords()].every(Boolean);
       nickname.value = getLearningState().childNickname;
-      uni.showToast({ title: "已清除", icon: "success" });
+      uni.showToast({ title: cleared ? "已清除" : "部分记录未清除，请重试", icon: cleared ? "success" : "none" });
     }
   });
 }

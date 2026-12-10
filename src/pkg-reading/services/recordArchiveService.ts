@@ -1,6 +1,9 @@
 import type { RepeatRecord } from "@/types/book";
 import { prepareRecordFile, recordFileStamp, type PreparedRecordFile } from "./recordExportService";
-declare const wx: { env: { USER_DATA_PATH: string } };
+declare const wx: {
+  env: { USER_DATA_PATH: string };
+  requirePrivacyAuthorize?(options: { success?(): void; fail?(error: unknown): void }): void;
+};
 
 const ARCHIVE_VERSION = 1;
 const MAX_ARCHIVE_RECORDS = 30;
@@ -38,7 +41,11 @@ export interface RecordArchiveResult {
 export async function prepareRepeatRecordArchive(sourceRecords: RepeatRecord[]): Promise<PreparedRecordFile & { count: number; skipped: number }> {
   const records = sourceRecords.slice(0, MAX_ARCHIVE_RECORDS);
   if (!records.length) throw new Error("暂无录音可导出，先陪孩子录一句吧");
-  const all = await Promise.all(records.map(toArchiveRecord));
+  // Serialise sequentially to avoid spiking memory with 30 concurrent base64 buffers.
+  const all: RepeatArchiveRecord[] = [];
+  for (const record of records) {
+    all.push(await toArchiveRecord(record));
+  }
   const available = all.filter(r => r.audio.encoding !== "unavailable");
   if (!available.length) throw new Error("录音文件已失效，请重新录制后导出");
   const archive: RepeatArchive = {
@@ -47,7 +54,7 @@ export async function prepareRepeatRecordArchive(sourceRecords: RepeatRecord[]):
     exportedAt: new Date().toISOString(),
     records: available
   };
-  const file = await prepareRecordFile(JSON.stringify(archive, null, 2), `cartown-records-${dateStamp()}-${recordFileStamp()}.json`, "utf8", "application/json");
+  const file = await prepareRecordFile(JSON.stringify(archive), `cartown-records-${dateStamp()}-${recordFileStamp()}.json`, "utf8", "application/json");
   return { ...file, count: available.length, skipped: all.length - available.length };
 }
 
@@ -186,6 +193,14 @@ async function chooseArchiveFile(): Promise<string> {
   });
   // #endif
   // #ifdef MP-WEIXIN
+  if (typeof wx !== "undefined" && typeof wx.requirePrivacyAuthorize === "function") {
+    await new Promise<void>((resolve, reject) => {
+      wx.requirePrivacyAuthorize!({
+        success: () => resolve(),
+        fail: () => reject(new Error("需要同意隐私保护指引后才能选择备份文件"))
+      });
+    });
+  }
   const chooseMessageFile = (uni as typeof uni & {
     chooseMessageFile(options: {
       count: number;

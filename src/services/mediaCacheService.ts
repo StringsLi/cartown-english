@@ -1,5 +1,6 @@
 import { ensureMediaPackage } from "@/services/packageService";
 import { highResolutionAsset, isCloudAsset } from "@/services/assetService";
+import { ensureCloudInitialized } from "@/services/cloudService";
 
 type MediaKind = "audio" | "image";
 
@@ -57,7 +58,10 @@ declare const wx: {
 const CACHE_VERSION = "explorer-media-2026-07-29-v3";
 const CACHE_STORAGE_KEY = "cartown_media_cache_index";
 const MAX_CACHE_BYTES = 80 * 1024 * 1024;
+const MAX_CONCURRENT_DOWNLOADS = 6;
 const inFlight = new Map<string, Promise<string>>();
+const downloadQueue: Array<() => void> = [];
+let activeDownloads = 0;
 let cacheIndex: CacheIndex | null = null;
 let cacheGeneration = 0;
 
@@ -86,7 +90,9 @@ export async function resolveCachedMedia(source: string, kind: MediaKind): Promi
       console.warn("Media cache download failed; using network URL.", error);
       return resolveNetworkUrl(asset);
     })
-    .finally(() => inFlight.delete(asset));
+    .finally(() => {
+      if (inFlight.get(asset) === request) inFlight.delete(asset);
+    });
 
   inFlight.set(asset, request);
   return request;
@@ -104,6 +110,7 @@ export async function preloadCachedMedia(items: MediaPreloadItem[]): Promise<voi
 
 export function clearMediaCache(): void {
   cacheGeneration += 1;
+  inFlight.clear();
   const index = getCacheIndex();
   for (const entry of Object.values(index.entries)) {
     removeSavedFile(entry.path);
@@ -115,18 +122,23 @@ export function clearMediaCache(): void {
 async function downloadAndCache(asset: string, kind: MediaKind): Promise<string> {
   const generation = cacheGeneration;
   const downloadUrl = await resolveNetworkUrl(asset);
+  if (generation !== cacheGeneration) return downloadUrl;
   const tempFilePath = await downloadFile(downloadUrl);
+  if (generation !== cacheGeneration) return downloadUrl;
   let savedFilePath: string;
 
   try {
     savedFilePath = await saveFile(tempFilePath);
   } catch {
-    evictOldestFiles(MAX_CACHE_BYTES / 2);
+    if (generation !== cacheGeneration) return downloadUrl;
+    const currentTotal = Object.values(getCacheIndex().entries).reduce((sum, entry) => sum + entry.size, 0);
+    const targetBytes = Math.min(Math.floor(MAX_CACHE_BYTES / 2), Math.floor(currentTotal / 2));
+    evictOldestFiles(targetBytes, currentTotal > 0 ? 1 : 0);
     savedFilePath = await saveFile(tempFilePath);
   }
 
   const size = await fileSize(savedFilePath);
-  if (generation !== cacheGeneration) { removeSavedFile(savedFilePath); return downloadUrl; }
+  if (generation !== cacheGeneration || size > MAX_CACHE_BYTES) { removeSavedFile(savedFilePath); return downloadUrl; }
   const index = getCacheIndex();
   index.entries[asset] = {
     path: savedFilePath,
@@ -136,7 +148,7 @@ async function downloadAndCache(asset: string, kind: MediaKind): Promise<string>
   };
   enforceCacheLimit();
   persistIndex();
-  return savedFilePath;
+  return index.entries[asset]?.path ?? downloadUrl;
 }
 
 async function resolveNetworkUrl(asset: string): Promise<string> {
@@ -147,6 +159,7 @@ async function resolveNetworkUrl(asset: string): Promise<string> {
     throw new Error("WeChat CloudBase is unavailable.");
   }
 
+  ensureCloudInitialized();
   const result = await wx.cloud.getTempFileURL({ fileList: [asset] });
   const file = result.fileList[0];
   if (!file || file.status !== 0 || !file.tempFileURL) {
@@ -157,17 +170,39 @@ async function resolveNetworkUrl(asset: string): Promise<string> {
 
 function downloadFile(url: string): Promise<string> {
   return new Promise((resolve, reject) => {
-    wx.downloadFile({
-      url,
-      success(result) {
-        if (result.statusCode >= 200 && result.statusCode < 300 && result.tempFilePath) {
-          resolve(result.tempFilePath);
-        } else {
-          reject(new Error(`Media download failed with HTTP ${result.statusCode}.`));
-        }
-      },
-      fail: reject
-    });
+    const start = () => {
+      activeDownloads += 1;
+      let finished = false;
+      const release = () => {
+        if (finished) return;
+        finished = true;
+        activeDownloads = Math.max(0, activeDownloads - 1);
+        const next = downloadQueue.shift();
+        if (next) next();
+      };
+      try {
+        wx.downloadFile({
+          url,
+          success(result) {
+            release();
+            if (result.statusCode >= 200 && result.statusCode < 300 && result.tempFilePath) {
+              resolve(result.tempFilePath);
+            } else {
+              reject(new Error(`Media download failed with HTTP ${result.statusCode}.`));
+            }
+          },
+          fail(error) {
+            release();
+            reject(error);
+          }
+        });
+      } catch (error) {
+        release();
+        reject(error);
+      }
+    };
+    if (activeDownloads < MAX_CONCURRENT_DOWNLOADS) start();
+    else downloadQueue.push(start);
   });
 }
 
@@ -196,7 +231,12 @@ function getCacheIndex(): CacheIndex {
     return cacheIndex;
   }
 
-  const stored = uni.getStorageSync(CACHE_STORAGE_KEY) as CacheIndex | undefined;
+  let stored: CacheIndex | undefined;
+  try {
+    stored = uni.getStorageSync(CACHE_STORAGE_KEY) as CacheIndex | undefined;
+  } catch (error) {
+    console.warn("Unable to read media cache index.", error);
+  }
   if (stored?.version === CACHE_VERSION && stored.entries) {
     cacheIndex = stored;
     return cacheIndex;
@@ -245,17 +285,19 @@ function enforceCacheLimit(): void {
   }
 }
 
-function evictOldestFiles(targetBytes: number): void {
+function evictOldestFiles(targetBytes: number, minEvictCount = 0): void {
   const index = getCacheIndex();
   const entries = Object.entries(index.entries).sort(([, first], [, second]) => first.lastAccess - second.lastAccess);
   let total = entries.reduce((sum, [, entry]) => sum + entry.size, 0);
+  let evicted = 0;
 
   for (const [asset, entry] of entries) {
-    if (total <= targetBytes) {
+    if (total <= targetBytes && evicted >= minEvictCount) {
       break;
     }
     removeSavedFile(entry.path);
     total -= entry.size;
+    evicted += 1;
     delete index.entries[asset];
   }
   persistIndex();
@@ -270,8 +312,11 @@ function removeSavedFile(path: string): void {
 }
 
 function persistIndex(): void {
-  if (cacheIndex) {
+  if (!cacheIndex) return;
+  try {
     uni.setStorageSync(CACHE_STORAGE_KEY, cacheIndex);
+  } catch (error) {
+    console.warn("Unable to persist media cache index.", error);
   }
 }
 

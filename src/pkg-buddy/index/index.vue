@@ -376,9 +376,7 @@ async function toggleRecording() {
   } catch (error) {
     if (version !== captureVersion) return;
     permissionDenied.value = error instanceof RecordPermissionError;
-    recordError.value = permissionDenied.value
-      ? "允许使用麦克风后，就可以录音啦。"
-      : "刚才没录好，请再试一次。";
+    recordError.value = error instanceof Error ? error.message : "刚才没录好，请再试一次。";
   } finally {
     if (version === captureVersion) recordPhase.value = "idle";
   }
@@ -416,16 +414,16 @@ onDeactivated(clearPracticeMedia);
 .record-story-entry { margin-top: 16rpx; }
 .buddy-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8rpx; margin-bottom: 24rpx; padding: 8rpx; border-radius: 26rpx; background: #e4ebde; }
 .buddy-tab { display: flex; align-items: center; justify-content: center; gap: 8rpx; min-height: max(82rpx, 44px); border-radius: 20rpx; color: var(--ink); font-size: 24rpx; font-weight: 800; }
-.buddy-tab.is-active { background: #fffef8; box-shadow: 0 2rpx 8rpx #243d2714; }
+.buddy-tab.is-active { background: #fffef8; box-shadow: 0 2rpx 8rpx rgba(36, 61, 39, 0.08); }
 .buddy-topics { display: flex; flex-wrap: wrap; gap: 8rpx; margin-bottom: 18rpx; }
-.buddy-chip { display: flex; align-items: center; justify-content: center; flex: 1 0 auto; min-height: 44px; padding: 0 12rpx; border: 1rpx solid #d5e1d3; border-radius: 18rpx; background: #fffef8; color: var(--ink); font-size: 24rpx; font-weight: 750; }
+.buddy-chip { display: flex; align-items: center; justify-content: center; flex: 1 0 auto; min-height: 44px; padding: 0 12rpx; border: 1rpx solid #d5e1d3; border-radius: 18rpx; background: #fffef8; color: var(--ink); font-size: 24rpx; font-weight: 700; }
 .buddy-chip.is-active { border-color: var(--accent); background: var(--accent); color: #fffef8; }
 .buddy-panel { padding: 24rpx; border: 1rpx solid #dbe7d9; border-radius: 28rpx; background: #fffef8; }
 .chat-prompt { background: #e5efe2; }
-.buddy-caption { display: block; color: var(--muted); font-size: 22rpx; font-weight: 750; line-height: 1.4; }
+.buddy-caption { display: block; color: var(--muted); font-size: 22rpx; font-weight: 700; line-height: 1.4; }
 .english-line { display: block; margin-top: 8rpx; color: var(--ink); font-size: 36rpx; font-weight: 800; line-height: 1.3; }
 .buddy-note { display: block; margin-top: 6rpx; color: var(--muted); font-size: 23rpx; line-height: 1.55; }
-.activity-title { display: block; font-size: 30rpx; font-weight: 850; line-height: 1.35; }
+.activity-title { display: block; font-size: 30rpx; font-weight: 800; line-height: 1.35; }
 .buddy-listen { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 12rpx; padding: 0 18rpx; border: 1rpx solid #cbdcce; border-radius: 16rpx; background: #fffef8; color: var(--ink); font-size: 23rpx; font-weight: 800; }
 .buddy-action { display: flex; align-items: center; justify-content: center; width: 100%; min-height: max(86rpx, 44px); margin-top: 18rpx; padding: 12rpx 18rpx; border-radius: 20rpx; background: var(--accent); color: #fffef8; font-size: 25rpx; font-weight: 800; }
 .buddy-action--secondary { border: 1rpx solid #cdddcf; background: #fffef8; color: var(--ink); }
@@ -438,7 +436,7 @@ onDeactivated(clearPracticeMedia);
 .choice-icon { flex: none; font-size: 36rpx; }
 .choice-english { display: block; font-size: 26rpx; font-weight: 800; line-height: 1.3; }
 .buddy-choice .buddy-note { margin-top: 2rpx; font-size: 20rpx; }
-.choice-listen { display: flex; align-items: center; justify-content: center; flex: none; width: 44px; min-height: 44px; border-radius: 15rpx; background: #e8f0e4; color: var(--ink); font-size: 29rpx; font-weight: 750; }
+.choice-listen { display: flex; align-items: center; justify-content: center; flex: none; width: 44px; min-height: 44px; border-radius: 15rpx; background: #e8f0e4; color: var(--ink); font-size: 29rpx; font-weight: 700; }
 .record-box { margin-top: 20rpx; padding: 14rpx 18rpx; border: 1rpx solid #d8e4d7; border-radius: 20rpx; }
 .record-actions { display: flex; flex-wrap: wrap; gap: 8rpx; }
 .record-actions .buddy-listen { margin-top: 0; }
@@ -447,7 +445,7 @@ onDeactivated(clearPracticeMedia);
 .story-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12rpx; }
 .game-panel .activity-title { margin-top: 8rpx; }
 .game-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12rpx; margin-top: 18rpx; }
-.game-option { display: flex; align-items: center; flex-direction: column; justify-content: center; gap: 12rpx; min-height: 152rpx; border: 2rpx solid #dbe7d9; border-radius: 24rpx; background: #fffef8; color: var(--ink); font-size: 23rpx; font-weight: 750; }
+.game-option { display: flex; align-items: center; flex-direction: column; justify-content: center; gap: 12rpx; min-height: 152rpx; border: 2rpx solid #dbe7d9; border-radius: 24rpx; background: #fffef8; color: var(--ink); font-size: 23rpx; font-weight: 700; }
 .game-option.try-again { border-color: #c4a15b; background: #fff6e3; }
 .game-option.is-correct[disabled] { border-color: #548266; opacity: 1; background: #e1efdd; color: var(--ink); }
 .game-icon { font-size: 60rpx; }

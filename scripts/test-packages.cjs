@@ -57,11 +57,13 @@ const tick = () => new Promise(resolve => setImmediate(resolve));
   assert.equal(await own.service('mediaCacheService').resolveCachedMedia('/pkg-space/static/textures/earth.jpg', 'image'), '/pkg-space/static/textures/earth.jpg');
   assert.equal(own.requests.length, 0, 'own-package media must not call any loader');
   assert.equal(own.timers.size, 0);
-  for (const name of ['pkg-learning', 'pkg-space', 'pkg-adventure', 'pkg-speaking', 'pkg-phrases']) {
+  for (const name of ['pkg-learning', 'pkg-space', 'pkg-adventure', 'pkg-speaking', 'pkg-phrases', 'pkg-world', 'pkg-buddy']) {
     const cross = runtime(); const first = cross.service('mediaCacheService').resolveCachedMedia('/' + name + '/static/audio/test.mp3', 'audio');
     assert.equal(cross.requests.length, 1); assert.equal(cross.requests[0].name, name); cross.requests[0].success(); await first;
     await cross.service('mediaCacheService').resolveCachedMedia('/' + name + '/static/audio/test.mp3', 'audio'); assert.equal(cross.requests.length, 1);
   }
+  const pagesConfig = JSON.parse(fs.readFileSync(path.join(root, 'pages.json'), 'utf8'));
+  for (const pkg of pagesConfig.subPackages) assert.ok(Array.isArray(pkg.pages) && pkg.pages.length > 0, `Subpackage ${pkg.root} must declare at least one page`);
   await assert.rejects(runtime().service('mediaCacheService').resolveCachedMedia('/pkg-unknown/static/textures/earth.jpg', 'image'), /Open this world/);
 
   const stopped = runtime(), audio = stopped.service('audioService');
