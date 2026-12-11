@@ -1,5 +1,6 @@
 <template>
   <view class="page recordings-page">
+    <PageTopbar section="勇敢开口的声音纪念" fallback="/pkg-user/parent/index" />
     <text class="section-kicker">LITTLE VOICES, BIG MEMORIES</text>
     <text class="page-title">孩子的录音小册</text>
     <text class="page-subtitle">把勇敢开口的声音，留作成长纪念。</text>
@@ -38,10 +39,14 @@
     </view>
     <text class="privacy-note">录音默认保存在这台设备，仅在你点击保存并选择接收方后分享。</text>
     <BigButton label="返回家长中心" variant="ghost" @tap="goParent" />
+    <PrivacySheet />
   </view>
 </template>
 <script setup lang="ts">
+import PageTopbar from "@/components/PageTopbar.vue";
+import PrivacySheet from "@/components/PrivacySheet.vue";
 import StorageFeedback from "@/components/StorageFeedback.vue";
+import { usePageShare } from "@/composables/usePageShare";
 import { navigate } from "@/services/navigationService";
 import { computed, ref } from "vue";
 import { onShow, onHide, onUnload } from "@dcloudio/uni-app";
@@ -53,6 +58,7 @@ import { playRecord, stopRecordPlayback, recordPlaybackState } from "@/services/
 import { stopAudio } from "@/services/audioService";
 import { prepareRepeatRecordAudio, prepareRepeatRecordArchive, importRepeatRecordArchive } from "@/pkg-reading/services/recordArchiveService";
 import { savePreparedRecord, releasePreparedRecord, recordExportError, recordExportDetails, type PreparedRecordFile } from "@/pkg-reading/services/recordExportService";
+usePageShare();
 const records = ref(getRepeatRecords()), busy = ref(false), prepared = ref<PreparedRecordFile | null>(null);
 const preparedTitle = ref(""), preparedNote = ref("");
 const search = ref(""), selectedBook = ref(""), exportResult = ref("");

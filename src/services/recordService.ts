@@ -106,5 +106,32 @@ async function ensureRecordPermission(): Promise<void> {
   catch { throw new RecordPermissionError(); }
 }
 export function saveRecordFile(tempFilePath: string): Promise<string> {
-  return new Promise((resolve,reject) => uni.saveFile({ tempFilePath, success: result => resolve(result.savedFilePath), fail: () => reject(new RecordSaveError(tempFilePath)) }));
+  return new Promise((resolve, reject) => {
+    const runtime = globalThis as {
+      wx?: {
+        getFileSystemManager?: () => {
+          saveFile?: (options: {
+            tempFilePath: string;
+            success: (result: { savedFilePath: string }) => void;
+            fail: (error: unknown) => void;
+          }) => void;
+        };
+      };
+    };
+    const fsManager = runtime.wx?.getFileSystemManager?.();
+    const onFail = () => reject(new RecordSaveError(tempFilePath));
+    if (fsManager?.saveFile) {
+      fsManager.saveFile({
+        tempFilePath,
+        success: (result) => resolve(result.savedFilePath),
+        fail: onFail
+      });
+      return;
+    }
+    uni.saveFile({
+      tempFilePath,
+      success: (result) => resolve(result.savedFilePath),
+      fail: onFail
+    });
+  });
 }

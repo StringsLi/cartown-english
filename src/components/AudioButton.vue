@@ -43,25 +43,29 @@ function handlePlay() {
   align-items: center;
   justify-content: center;
   gap: 14rpx;
-  min-height: 44px;
+  min-height: $touch-min;
   padding: 0 24rpx;
-  border-radius: $radius-pill;
-  color: $color-primary;
-  border: 1rpx solid rgba(185, 95, 61, 0.16);
-  background: #f8eee8;
-  box-shadow: 0 8rpx 18rpx rgba(72, 62, 49, 0.06);
+  border-radius: $radius-button;
+  color: $color-voice;
+  border: 1rpx solid rgba(194, 89, 63, 0.2);
+  background: $color-voice-soft;
+  box-shadow: $shadow-soft;
   transition: transform 0.16s ease;
 }
 
-.audio-button:active {
+.audio-button:active:not([disabled]) {
   transform: scale(0.98);
 }
-.audio-button--disabled { opacity: 0.5; }
+
+.audio-button--disabled {
+  opacity: 0.5;
+}
 
 .audio-button--large {
-  min-height: 108rpx;
-  padding: 0 42rpx;
-  background: $color-primary;
+  min-height: $touch-child;
+  padding: 12rpx 40rpx;
+  border-color: transparent;
+  background: $color-brand;
   color: #ffffff;
   box-shadow: $shadow-button;
 }
@@ -72,7 +76,7 @@ function handlePlay() {
 }
 
 .audio-button__label {
-  font-size: 29rpx;
+  font-size: 28rpx;
   font-weight: 800;
   letter-spacing: 0;
 }

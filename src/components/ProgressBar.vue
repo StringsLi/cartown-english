@@ -49,7 +49,7 @@ const percent = computed(() => {
 .progress-bar__count {
   font-size: 24rpx;
   font-weight: 800;
-  color: $color-muted;
+  color: $color-ink-secondary;
   letter-spacing: 0;
 }
 
@@ -58,13 +58,13 @@ const percent = computed(() => {
   height: 12rpx;
   overflow: hidden;
   border-radius: $radius-pill;
-  background: #ebe4da;
+  background: $color-bg-subtle;
 }
 
 .progress-bar__fill {
   height: 100%;
   border-radius: inherit;
-  background: $color-mint;
+  background: $color-success;
   transition: width 0.2s ease;
 }
 </style>

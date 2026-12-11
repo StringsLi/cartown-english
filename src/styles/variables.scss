@@ -1,18 +1,86 @@
-$color-primary: #b95f3d !default;
-$color-primary-dark: #263d59 !default;
-$color-cream: #fbf7ef !default;
-$color-cream-deep: #e9dfd0 !default;
-$color-card: #ffffff !default;
-$color-sky-soft: #e7eff1 !default;
-$color-warm: #dfa62d !default;
-$color-coral: #b95f3d !default;
-$color-mint: #8ea57c !default;
-$color-text: #263d59 !default;
-$color-muted: #7a746c !default;
-$color-line: rgba(72, 62, 49, 0.12) !default;
-$shadow-soft: 0 10rpx 26rpx rgba(54, 44, 31, 0.07) !default;
-$shadow-button: 0 10rpx 22rpx rgba(139, 70, 45, 0.2) !default;
-$radius-page: 24rpx !default;
+// ============================================================================
+// Cartown English Design System — 3-Tier Design Tokens
+// Theme: Warm Storybook Paper & Forest Pine
+// ============================================================================
+
+// --- Tier 1 & 2: Surfaces (Paper & Tactile Cards) ---
+$color-bg-canvas: #fbf7ef !default;
+$color-bg-surface: #fffdf9 !default;
+$color-bg-subtle: #f2ece1 !default;
+$color-sky-soft: #e5eff0 !default;
+
+// --- Tier 1 & 2: Ink & Typography (WCAG AA/AAA on warm paper) ---
+$color-ink: #243b35 !default;
+$color-ink-secondary: #606f66 !default;
+$color-ink-tertiary: #849088 !default;
+
+// --- Tier 2: Brand & Semantic Actions ---
+$color-brand: #2f5d50 !default;
+$color-brand-strong: #254b40 !default;
+$color-brand-soft: #e5efe9 !default;
+
+$color-voice: #c2593f !default;
+$color-voice-soft: #faeae4 !default;
+
+$color-reward: #c88a24 !default;
+$color-reward-soft: #f7ebd2 !default;
+
+$color-success: #4d8360 !default;
+$color-success-soft: #e3efe5 !default;
+
+$color-warning-soft: #fff0da !default;
+$color-warning-ink: #7d562a !default;
+
+$color-danger: #a63b32 !default;
+$color-danger-soft: #fce8e5 !default;
+
+// --- Tier 2: World Mood Tints (Playful Exploration Surfaces) ---
+$theme-learn-bg: #ebe5f3 !default;
+$theme-learn-fg: #4d4267 !default;
+$theme-book-bg: #f6ead9 !default;
+$theme-book-fg: #735235 !default;
+$theme-world-bg: #dfeef1 !default;
+$theme-world-fg: #346370 !default;
+$theme-logo-bg: #e7efde !default;
+$theme-logo-fg: #49663b !default;
+$theme-town-bg: #f6e6df !default;
+$theme-town-fg: #8a533e !default;
+$theme-space-bg: #e7e6f2 !default;
+$theme-space-fg: #564f74 !default;
+
+// --- Tier 2: Parent Management Surface Tokens ---
+$parent-surface-muted: #f3f5f1 !default;
+$parent-accent: #3b6255 !default;
+
+// --- Borders, Elevation & Radii ---
+$color-line: rgba(36, 59, 53, 0.11) !default;
+$color-line-strong: rgba(36, 59, 53, 0.18) !default;
+
+$shadow-soft: 0 8rpx 24rpx rgba(36, 59, 53, 0.06) !default;
+$shadow-modal: 0 20rpx 56rpx rgba(36, 59, 53, 0.16) !default;
+$shadow-button: 0 8rpx 20rpx rgba(47, 93, 80, 0.2) !default;
+$shadow-button-warm: 0 8rpx 20rpx rgba(200, 138, 36, 0.2) !default;
+$shadow-button-voice: 0 8rpx 20rpx rgba(194, 89, 63, 0.22) !default;
+
+$radius-lg: 32rpx !default;
 $radius-card: 28rpx !default;
-$radius-small: 20rpx !default;
+$radius-page: 24rpx !default;
+$radius-button: 22rpx !default;
+$radius-small: 18rpx !default;
 $radius-pill: 999rpx !default;
+
+// --- Ergonomics / Touch Targets ---
+$touch-min: 44px !default;
+$touch-child: 48px !default;
+
+// --- Legacy Variable Aliases (Backward Compatibility) ---
+$color-primary: $color-brand !default;
+$color-primary-dark: $color-ink !default;
+$color-cream: $color-bg-canvas !default;
+$color-cream-deep: #e8dfd1 !default;
+$color-card: $color-bg-surface !default;
+$color-warm: #d4952a !default;
+$color-coral: $color-voice !default;
+$color-mint: #6b9673 !default;
+$color-text: $color-ink !default;
+$color-muted: $color-ink-secondary !default;

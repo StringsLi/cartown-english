@@ -57,9 +57,20 @@ declare const wx: {
 const CACHE_VERSION = "explorer-media-2026-07-29-v3";
 const CACHE_STORAGE_KEY = "cartown_media_cache_index";
 const MAX_CACHE_BYTES = 80 * 1024 * 1024;
+export const MAX_CONCURRENT_DOWNLOADS = 4;
 const inFlight = new Map<string, Promise<string>>();
 let cacheIndex: CacheIndex | null = null;
 let cacheGeneration = 0;
+let activeDownloads = 0;
+const downloadWaiters: Array<() => void> = [];
+
+function releaseDownloadSlot(): void {
+  activeDownloads = Math.max(0, activeDownloads - 1);
+  while (activeDownloads < MAX_CONCURRENT_DOWNLOADS && downloadWaiters.length > 0) {
+    const next = downloadWaiters.shift();
+    if (next) next();
+  }
+}
 
 export async function resolveCachedMedia(source: string, kind: MediaKind): Promise<string> {
   const asset = highResolutionAsset(source);
@@ -112,6 +123,14 @@ export function clearMediaCache(): void {
   persistIndex();
 }
 
+export function trimMediaCache(retainRatio = 0.5): void {
+  if (typeof wx === "undefined") return;
+  const ratio = Math.max(0, Math.min(1, retainRatio));
+  const index = getCacheIndex();
+  const totalBytes = Object.values(index.entries).reduce((sum, entry) => sum + entry.size, 0);
+  evictOldestFiles(Math.floor(totalBytes * ratio));
+}
+
 async function downloadAndCache(asset: string, kind: MediaKind): Promise<string> {
   const generation = cacheGeneration;
   const downloadUrl = await resolveNetworkUrl(asset);
@@ -157,17 +176,41 @@ async function resolveNetworkUrl(asset: string): Promise<string> {
 
 function downloadFile(url: string): Promise<string> {
   return new Promise((resolve, reject) => {
-    wx.downloadFile({
-      url,
-      success(result) {
-        if (result.statusCode >= 200 && result.statusCode < 300 && result.tempFilePath) {
-          resolve(result.tempFilePath);
-        } else {
-          reject(new Error(`Media download failed with HTTP ${result.statusCode}.`));
-        }
-      },
-      fail: reject
-    });
+    const startDownload = () => {
+      activeDownloads += 1;
+      let settled = false;
+      const finishSlot = () => {
+        if (settled) return;
+        settled = true;
+        releaseDownloadSlot();
+      };
+      try {
+        wx.downloadFile({
+          url,
+          success(result) {
+            finishSlot();
+            if (result.statusCode >= 200 && result.statusCode < 300 && result.tempFilePath) {
+              resolve(result.tempFilePath);
+            } else {
+              reject(new Error(`Media download failed with HTTP ${result.statusCode}.`));
+            }
+          },
+          fail(error) {
+            finishSlot();
+            reject(error);
+          }
+        });
+      } catch (error) {
+        finishSlot();
+        reject(error);
+      }
+    };
+
+    if (activeDownloads < MAX_CONCURRENT_DOWNLOADS) {
+      startDownload();
+    } else {
+      downloadWaiters.push(startDownload);
+    }
   });
 }
 
@@ -196,7 +239,12 @@ function getCacheIndex(): CacheIndex {
     return cacheIndex;
   }
 
-  const stored = uni.getStorageSync(CACHE_STORAGE_KEY) as CacheIndex | undefined;
+  let stored: CacheIndex | undefined;
+  try {
+    stored = uni.getStorageSync(CACHE_STORAGE_KEY) as CacheIndex | undefined;
+  } catch {
+    stored = undefined;
+  }
   if (stored?.version === CACHE_VERSION && stored.entries) {
     cacheIndex = stored;
     return cacheIndex;
@@ -270,8 +318,11 @@ function removeSavedFile(path: string): void {
 }
 
 function persistIndex(): void {
-  if (cacheIndex) {
+  if (!cacheIndex) return;
+  try {
     uni.setStorageSync(CACHE_STORAGE_KEY, cacheIndex);
+  } catch (error) {
+    console.warn("Media cache index storage failed.", error);
   }
 }
 

@@ -1,13 +1,14 @@
 <template>
   <view class="bottom-nav">
-    <button role="button"
+    <button
+      role="button"
       v-for="item in navItems"
       :key="item.id"
       class="bottom-nav__item"
       :class="{ 'bottom-nav__item--active': props.active === item.id }"
       :aria-label="item.label"
-      @tap="go(item.path)"
       :aria-current="props.active === item.id ? 'page' : undefined"
+      @tap="go(item.path)"
     >
       <text class="bottom-nav__icon">{{ item.icon }}</text>
       <text class="bottom-nav__label">{{ item.label }}</text>
@@ -44,10 +45,11 @@ function go(path: string) {
   z-index: 20;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8rpx;
   width: 100%;
   max-width: 820px;
-  padding: 14rpx 18rpx calc(12rpx + env(safe-area-inset-bottom));
-  border-top: 1rpx solid rgba(72, 62, 49, 0.11);
+  padding: 12rpx 18rpx calc(12rpx + env(safe-area-inset-bottom));
+  border-top: 1rpx solid $color-line;
   background: rgba(255, 253, 249, 0.96);
   backdrop-filter: blur(16rpx);
   transform: translateX(-50%);
@@ -59,9 +61,10 @@ function go(path: string) {
   align-items: center;
   justify-content: center;
   gap: 5rpx;
-  min-height: 44px;
-  border-radius: 22rpx;
-  color: #8b857e;
+  min-height: $touch-child;
+  border-radius: $radius-button;
+  color: $color-ink-secondary;
+  transition: background-color 0.16s ease, color 0.16s ease;
 }
 
 .bottom-nav__icon {
@@ -77,7 +80,7 @@ function go(path: string) {
 }
 
 .bottom-nav__item--active {
-  color: $color-primary;
-  background: #f5ebdf;
+  color: $color-brand;
+  background: $color-brand-soft;
 }
 </style>

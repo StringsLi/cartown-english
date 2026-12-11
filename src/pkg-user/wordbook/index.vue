@@ -1,5 +1,5 @@
 <template>
-  <view class="page wordbook-page">
+  <view class="page page--parent wordbook-page">
     <PageTopbar section="听过的词，慢慢变熟悉" fallback="/pkg-user/parent/index" />
     <view class="pocket-hero">
       <view class="pocket-hero__copy"><text class="section-kicker">MY WORD POCKET</text><text class="page-title">我的单词本</text><text class="pocket-hero__note">把喜欢的词装进口袋，想听就再听一次。</text></view>
@@ -85,7 +85,7 @@ function practice(key: string) {
 </script>
 
 <style scoped lang="scss">
-.wordbook-page { background:#faf8f1; }
+.wordbook-page { background: $color-bg-canvas; }
 .pocket-hero { display:flex; align-items:center; gap:24rpx; padding:28rpx 0 18rpx; }
 .pocket-hero__copy { flex:1; min-width:0; }.pocket-hero .page-title { font-size:42rpx; color:#314f43; }
 .pocket-hero__note { display:block; margin-top:14rpx; color:#768171; font-size:24rpx; line-height:1.7; }
@@ -99,4 +99,7 @@ function practice(key: string) {
 .pocket-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18rpx; }.word-card { position:relative; min-width:0; padding:14rpx; border:1rpx solid #e6e4d9; border-radius:26rpx; background:#fffdf8; }.word-card__art { height:180rpx; border-radius:18rpx; overflow:hidden; }.word-card__favorite { position:absolute; top:18rpx; right:18rpx; display:flex; align-items:center; justify-content:center; width:44px; height:44px; padding:0; border-radius:50%; background:#fffdf7ee; color:#8b8e7d; font-size:38rpx; }.word-card__favorite--active { color:#a87b32; background:#fbefd0; }.word-card__copy { padding:16rpx 6rpx 12rpx; }.word-card__english { display:block; overflow-wrap:anywhere; color:#365144; font-size:32rpx; font-weight:900; line-height:1.5; }.word-card__translation { display:block; margin-top:3rpx; color:#7c8273; font-size:20rpx; line-height:1.6; }.word-card__state { display:block; margin-top:10rpx; color:#6c8a68; font-size:21rpx; line-height:1.5; }.word-card__state--review { color:#a17b40; }.word-card__listen,.word-card__practice { display:flex; align-items:center; justify-content:center; width:100%; min-height:44px; padding:8rpx 4rpx; border-radius:16rpx; font-size:23rpx; line-height:1.5; }.word-card__listen { background:#e9efe2; color:#486e4e; font-weight:800; }.word-card__practice { margin-top:4rpx; background:transparent; color:#838876; font-size:21rpx; }
 .pocket-empty { padding:35rpx 30rpx; border:1rpx dashed #d7dfcd; border-radius:26rpx; text-align:center; background:#f1f3e9; }.pocket-empty__symbol { display:block; color:#c29d53; font-size:60rpx; }.pocket-empty__title { display:block; margin-top:18rpx; color:#4e6851; font-size:30rpx; font-weight:800; }.pocket-empty__note { display:block; margin-top:14rpx; color:#7c8473; font-size:24rpx; line-height:1.8; }.pocket-empty button { min-height:44px; margin-top:18rpx; padding:10rpx; color:#496b50; font-size:25rpx; }
 .pocket-footnote { display:block; padding:30rpx 8rpx; text-align:center; color:#8a8c7d; font-size:21rpx; line-height:1.8; }
+@media (min-width: 680px) {
+  .pocket-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
 </style>

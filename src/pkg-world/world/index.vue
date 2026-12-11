@@ -116,6 +116,7 @@ import { speakEnglish } from "@/services/audioService";
 import type { TopicWord } from "@/types/topic";
 import { usePageShare } from "@/composables/usePageShare";
 import { todayKey } from "@/utils/date";
+import { getStorage, setStorage } from "@/utils/storage";
 
 usePageShare();
 
@@ -132,7 +133,7 @@ const todayIds = ref(progress.today);
 const currentDate = ref(todayKey());
 onShow(() => { currentDate.value = todayKey(); const value = getCountryProgress(validIds); exploredIds.value = value.explored; todayIds.value = value.today; });
 type CountryView = "flag" | "map";
-const savedCountryView = uni.getStorageSync(COUNTRY_VIEW_STORAGE_KEY);
+const savedCountryView = getStorage<string>(COUNTRY_VIEW_STORAGE_KEY);
 const countryView = ref<CountryView>(savedCountryView === "map" ? "map" : "flag");
 
 const dailyCountries = computed(() => dailyCountrySelection(allCountries, currentDate.value, DAILY_COUNTRY_COUNT));
@@ -163,7 +164,7 @@ function playHeroSentence() {
 
 function switchCountryView(view: CountryView) {
   countryView.value = view;
-  uni.setStorageSync(COUNTRY_VIEW_STORAGE_KEY, view);
+  setStorage(COUNTRY_VIEW_STORAGE_KEY, view);
 }
 
 function countryImage(item: TopicWord): string {

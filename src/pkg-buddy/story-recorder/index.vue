@@ -1,5 +1,7 @@
 <template>
   <view class="page stories">
+    <PageTopbar section="我的声音与小故事" />
+    <StorageFeedback />
     <view class="studio-hero">
       <view class="studio-copy">
         <text class="studio-kicker">MY STORY STUDIO</text>
@@ -113,12 +115,17 @@
     </view>
 
     <text class="privacy-note">原声和故事只保存在这台设备。</text>
+    <PrivacySheet />
   </view>
 </template>
 
 <script setup lang="ts">
 import { onHide, onLoad, onUnload } from "@dcloudio/uni-app";
 import { computed, onBeforeUnmount, ref } from "vue";
+import PageTopbar from "@/components/PageTopbar.vue";
+import PrivacySheet from "@/components/PrivacySheet.vue";
+import StorageFeedback from "@/components/StorageFeedback.vue";
+import { usePageShare } from "@/composables/usePageShare";
 import {
   cancelPendingRecord, playRecord, RecordPermissionError, recordPlaybackState,
   saveRecordFile, startRecord, stopRecord, stopRecordPlayback, type SavedRecording
@@ -127,6 +134,8 @@ import {
   findStories, formatStoryText, newStory, readStories, removeStory, removeStoryAudio, storeStory,
   STORY_LANGUAGES, STORY_MAX_SECONDS, storyDate, storyDuration, storyTitle, type Story, type StoryLanguage
 } from "../services/storyService";
+
+usePageShare();
 
 type CapturePhase = "idle" | "starting" | "recording" | "stopping" | "saving";
 const viewMode = ref<"editor" | "library">("editor");
@@ -401,45 +410,49 @@ onBeforeUnmount(leave);
 </script>
 
 <style scoped>
-.stories { --ink: #293e34; --muted: #52645b; --accent: #355f4c; --line: #dedfd4; background: #f7f5ed; color: var(--ink); }
+.stories { --muted: var(--ink-muted); --accent: var(--brand); background: var(--bg-canvas); color: var(--ink); }
 .studio-hero { display: flex; align-items: center; justify-content: space-between; gap: 24rpx; padding: 14rpx 6rpx 28rpx; }
 .studio-copy { flex: 1; min-width: 0; }
 .studio-hero .page-title { margin: 7rpx 0 0; color: var(--ink); }
-.studio-kicker { display: block; font-size: 21rpx; letter-spacing: 2rpx; font-weight: 800; color: var(--accent); }
+.studio-kicker { display: block; font-size: 21rpx; letter-spacing: 2rpx; font-weight: 800; color: var(--voice); }
 .studio-note { display: block; margin-top: 6rpx; color: var(--muted); font-size: 24rpx; line-height: 1.55; }
-.reel { display: flex; align-items: center; justify-content: center; flex: none; width: 112rpx; height: 112rpx; border: 8rpx solid #f1d1bc; border-radius: 42rpx; background: #f8e4d2; color: #9d3c32; font-size: 62rpx; font-weight: 900; }
+.reel { display: flex; align-items: center; justify-content: center; flex: none; width: 112rpx; height: 112rpx; border: 8rpx solid var(--voice-soft); border-radius: 42rpx; background: var(--reward-soft); color: var(--voice); font-size: 62rpx; font-weight: 900; }
 .studio-tabs, .story-starters { display: grid; gap: 10rpx; padding: 8rpx; border-radius: 24rpx; }
-.studio-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); background: #e8ebdf; }
-.studio-tab { border-radius: 18rpx; color: var(--accent); font-size: 27rpx; }
+.studio-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--bg-subtle); }
+.studio-tab { border-radius: 18rpx; color: var(--muted); font-size: 27rpx; }
 .studio-tab, .studio-button, .chip { min-height: 44px; margin: 0; padding: 8rpx 16rpx; line-height: 1.35; font-weight: 800; white-space: normal; }
-.studio-tab.is-active, .studio-button, .chip.is-active { background: var(--accent); color: #fff; }
-.story-starters { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 18rpx; padding: 14rpx 10rpx; background: #f1e6d4; text-align: center; }
-.starter-label { color: #624630; font-weight: 800; font-size: 25rpx; }
+.studio-tab.is-active { background: var(--bg-surface); color: var(--accent); box-shadow: 0 2rpx 8rpx rgba(36, 59, 53, 0.08); }
+.studio-button, .chip.is-active { background: var(--accent); color: #ffffff; }
+.story-starters { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 18rpx; padding: 16rpx 12rpx; background: var(--reward-soft); text-align: center; }
+.starter-label { color: var(--warning-ink); font-weight: 800; font-size: 25rpx; }
 .story-starters .studio-note { margin: 2rpx 0 0; font-size: 21rpx; }
-.sheet { margin-top: 18rpx; padding: 24rpx; border: 1rpx solid var(--line); border-radius: 24rpx; background: #fffdf8; }
+.sheet { margin-top: 18rpx; padding: 24rpx; border: 1rpx solid var(--line); border-radius: var(--radius-card); background: var(--bg-surface); }
 .sheet-heading { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; }
-.sheet-title { display: block; font-size: 32rpx; font-weight: 850; line-height: 1.3; }
-.timer { flex: none; padding: 10rpx 14rpx; border-radius: 14rpx; background: #f2eee2; color: #5c5241; font-size: 34rpx; font-weight: 800; font-variant-numeric: tabular-nums; }
-.timer.is-recording { background: #fce6e2; color: #983d34; }
-.studio-button { margin-top: 16rpx; width: 100%; border-radius: 18rpx; font-size: 26rpx; }
-.studio-button--record { background: #9d3c32; }
-.studio-button--secondary { background: #e9eee4; color: #355744; }
-.studio-button--delete { background: #faece6; color: #8f3831; }
-.studio-button[disabled], .studio-tab[disabled], .chip[disabled] { background: #eeeee8; color: #6c756d; }
+.sheet-title { display: block; font-size: 32rpx; font-weight: 800; line-height: 1.3; }
+.timer { flex: none; padding: 10rpx 14rpx; border-radius: 16rpx; background: var(--bg-subtle); color: var(--ink); font-size: 34rpx; font-weight: 800; font-variant-numeric: tabular-nums; }
+.timer.is-recording { background: var(--voice-soft); color: var(--voice); }
+.studio-button { margin-top: 16rpx; width: 100%; min-height: 48px; border-radius: var(--radius-btn); font-size: 26rpx; }
+.studio-button--record { background: var(--voice); color: #ffffff; }
+.studio-button--secondary { background: var(--brand-soft); color: var(--accent); }
+.studio-button--delete { background: var(--danger-soft); color: var(--danger); }
+.studio-button[disabled], .studio-tab[disabled], .chip[disabled] { background: var(--bg-subtle); color: var(--ink-muted); opacity: 0.65; }
 .field-label { display: block; margin: 20rpx 0 8rpx; font-size: 24rpx; font-weight: 800; }
-.studio-input { box-sizing: border-box; width: 100%; height: 80rpx; min-height: 44px; padding: 0 18rpx; border: 1rpx solid var(--line); border-radius: 16rpx; background: #f7f7f0; color: var(--ink); font-size: 28rpx; }
+.studio-input { box-sizing: border-box; width: 100%; height: 80rpx; min-height: 44px; padding: 0 18rpx; border: 1rpx solid var(--line); border-radius: 18rpx; background: var(--bg-canvas); color: var(--ink); font-size: 28rpx; }
 .story-text { height: 246rpx; padding: 14rpx 18rpx; line-height: 1.66; }
 .chip-row, .button-row { display: flex; flex-wrap: wrap; gap: 10rpx; }
-.chip { border-radius: 18rpx; background: #eff0e7; color: var(--accent); font-size: 24rpx; }
+.chip { border-radius: 18rpx; background: var(--bg-subtle); color: var(--ink-muted); font-size: 24rpx; }
 .button-row { margin-top: 14rpx; }
-.button-row .studio-button { width: auto; margin: 0; }
+.button-row .studio-button { width: auto; min-height: 44px; margin: 0; }
 .status-note { display: block; margin-top: 14rpx; color: var(--accent); font-size: 24rpx; line-height: 1.5; }
-.status-note--error { color: #8f3831; }
-.shelf-new { width: auto; flex: none; margin: 0; }
+.status-note--error { color: var(--danger); }
+.shelf-new { width: auto; flex: none; min-height: 44px; margin: 0; }
 .shelf .studio-input { margin: 16rpx 0 12rpx; }
 .shelf-empty { text-align: center; }
 .story-name { min-width: 0; overflow-wrap: anywhere; }
-.draft-tag { flex: none; padding: 5rpx 10rpx; border-radius: 10rpx; color: #6e501f; background: #f7ebcc; font-size: 21rpx; font-weight: 750; }
+.draft-tag { flex: none; padding: 5rpx 10rpx; border-radius: 10rpx; color: var(--warning-ink); background: var(--reward-soft); font-size: 21rpx; font-weight: 700; }
 .story-preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 12rpx; color: var(--ink); font-size: 26rpx; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .privacy-note { display: block; padding: 20rpx 0 8rpx; text-align: center; color: var(--muted); font-size: 22rpx; }
+@media (min-width: 680px) {
+  .sheet { padding: 30rpx; }
+}
 </style>
