@@ -1,6 +1,7 @@
 <template>
   <view class="page reader-page">
     <PageTopbar section="亲子阅读" fallback="/pages/books/index" />
+    <StorageFeedback />
     <AudioFeedback />
     <view class="reader-header">
       <view>
@@ -8,6 +9,9 @@
         <text class="reader-header__title">{{ book.title }}</text>
       </view>
       <text class="reader-header__page">第 {{ currentPageNumber }} / {{ totalPages }} 页</text>
+    </view>
+    <view class="reader-progress" aria-hidden="true">
+      <view class="reader-progress__fill" :style="{ width: `${(currentPageNumber / totalPages) * 100}%` }" />
     </view>
 
     <view class="reader-illustration soft-card">
@@ -47,7 +51,7 @@
 
     <view class="reader-tools">
       <button role="button" class="reader-tool" @tap="goRepeat">
-        <text class="reader-tool__icon">●</text>
+        <text class="reader-tool__icon reader-tool__icon--voice">●</text>
         <text class="reader-tool__label">跟读</text>
       </button>
       <button role="button" class="reader-tool reader-tool--play" @tap="playCurrentPage">
@@ -74,6 +78,7 @@
     <view v-if="showCompletion" class="completion-card soft-card">
       <text class="completion-card__en">You did it!</text>
       <text class="completion-card__cn">今天的绘本读完啦，已经记录到成长报告。</text>
+      <BigButton class="completion-card__game" label="🎧 玩本书单词小游戏 ›" @tap="goGame" />
       <view class="completion-card__actions">
         <BigButton label="再读一遍" variant="warm" @tap="restartReading" />
         <BigButton label="返回详情" variant="ghost" @tap="goDetail" />
@@ -85,6 +90,7 @@
 <script setup lang="ts">
 import AudioFeedback from "@/components/AudioFeedback.vue";
 import PageTopbar from "@/components/PageTopbar.vue";
+import StorageFeedback from "@/components/StorageFeedback.vue";
 import { navigate } from "@/services/navigationService";
 import { computed, ref, watch } from "vue";
 import { onHide, onLoad, onShow, onUnload } from "@dcloudio/uni-app";
@@ -229,6 +235,10 @@ function goRepeat() {
   navigate({ url: `/pkg-reading/repeat/index?bookId=${book.value.id}&sentence=${sentence}` });
 }
 
+function goGame() {
+  navigate({ url: `/pkg-reading/game/index?bookId=${book.value.id}` });
+}
+
 function goDetail() {
   navigate({ url: `/pkg-reading/book-detail/index?bookId=${book.value.id}` }, "redirectTo");
 }
@@ -245,7 +255,7 @@ function goDetail() {
   align-items: center;
   justify-content: space-between;
   gap: 24rpx;
-  padding: 2rpx 0 22rpx;
+  padding: 2rpx 0 14rpx;
 }
 
 .reader-header__eyebrow,
@@ -256,7 +266,7 @@ function goDetail() {
 .reader-header__eyebrow {
   font-size: 18rpx;
   font-weight: 800;
-  color: $color-primary;
+  color: $color-brand;
 }
 
 .reader-header__title {
@@ -264,7 +274,7 @@ function goDetail() {
   font-family: Georgia, "Times New Roman", serif;
   font-size: 28rpx;
   font-weight: 700;
-  color: $color-primary-dark;
+  color: $color-ink;
 }
 
 .reader-header__page {
@@ -272,8 +282,24 @@ function goDetail() {
   border: 1rpx solid $color-line;
   border-radius: $radius-pill;
   font-size: 20rpx;
-  color: $color-muted;
-  background: #fffdf9;
+  font-variant-numeric: tabular-nums;
+  color: $color-ink-secondary;
+  background: $color-bg-surface;
+}
+
+.reader-progress {
+  height: 10rpx;
+  margin-bottom: 18rpx;
+  overflow: hidden;
+  border-radius: $radius-pill;
+  background: $color-bg-subtle;
+}
+
+.reader-progress__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: $color-brand;
+  transition: width 180ms ease;
 }
 
 .reader-illustration {
@@ -282,7 +308,7 @@ function goDetail() {
   min-height: 560rpx;
   max-height: 820rpx;
   overflow: hidden;
-  background: #e4e9e2;
+  background: $color-brand-soft;
 }
 
 .reader-illustration__image {
@@ -299,20 +325,20 @@ function goDetail() {
   height: 100%;
   padding: 40rpx;
   text-align: center;
-  background: #dfe8df;
+  background: $color-brand-soft;
 }
 
 .reader-art__title {
   font-family: Georgia, "Times New Roman", serif;
   font-size: 46rpx;
   font-weight: 700;
-  color: $color-primary-dark;
+  color: $color-ink;
 }
 
 .reader-art__page {
   margin-top: 18rpx;
   font-size: 24rpx;
-  color: $color-muted;
+  color: $color-ink-secondary;
 }
 
 .page-arrow {
@@ -321,13 +347,15 @@ function goDetail() {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 58rpx;
-  height: 74rpx;
+  min-width: $touch-min;
+  min-height: $touch-child;
+  padding: 0 14rpx;
+  border: 1rpx solid $color-line;
   border-radius: $radius-pill;
   font-size: 48rpx;
-  color: $color-primary-dark;
-  background: rgba(255, 253, 249, 0.86);
-  box-shadow: 0 8rpx 20rpx rgba(38, 43, 48, 0.1);
+  color: $color-ink;
+  background: rgba(255, 253, 249, 0.92);
+  box-shadow: $shadow-soft;
   transform: translateY(-50%);
 }
 
@@ -348,23 +376,23 @@ function goDetail() {
   display: inline-flex;
   align-items: center;
   gap: 9rpx;
-  min-height: 58rpx;
-  padding: 0 18rpx;
-  border: 1rpx solid rgba(255, 255, 255, 0.64);
+  min-height: $touch-min;
+  padding: 0 22rpx;
+  border: 1rpx solid $color-line;
   border-radius: $radius-pill;
-  background: rgba(255, 253, 249, 0.9);
-  box-shadow: 0 8rpx 18rpx rgba(38, 43, 48, 0.09);
+  background: rgba(255, 253, 249, 0.94);
+  box-shadow: $shadow-soft;
 }
 
 .reader-hotspot__word {
   font-size: 24rpx;
   font-weight: 800;
-  color: $color-primary-dark;
+  color: $color-ink;
 }
 
 .reader-hotspot__cn {
   font-size: 21rpx;
-  color: $color-muted;
+  color: $color-ink-secondary;
 }
 
 .reader-copy {
@@ -377,7 +405,7 @@ function goDetail() {
   font-family: Georgia, "Times New Roman", serif;
   font-size: 42rpx;
   font-weight: 700;
-  color: #1f2f43;
+  color: $color-ink;
   line-height: 1.32;
 }
 
@@ -385,7 +413,7 @@ function goDetail() {
   display: block;
   margin-top: 10rpx;
   font-size: 24rpx;
-  color: $color-muted;
+  color: $color-ink-secondary;
 }
 
 .reader-tools {
@@ -401,8 +429,8 @@ function goDetail() {
   flex-direction: column;
   align-items: center;
   gap: 7rpx;
-  min-width: 86rpx;
-  color: $color-primary-dark;
+  min-width: $touch-min;
+  color: $color-ink;
 }
 
 .reader-tool__icon,
@@ -410,20 +438,28 @@ function goDetail() {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 78rpx;
-  height: 78rpx;
-  border: 1rpx solid rgba(38, 61, 89, 0.14);
+  width: 88rpx;
+  height: 88rpx;
+  min-width: $touch-min;
+  min-height: $touch-min;
+  border: 1rpx solid $color-line;
   border-radius: 50%;
   font-size: 31rpx;
-  color: #4e675d;
-  background: #fffdf9;
+  color: $color-brand;
+  background: $color-bg-surface;
+}
+
+.reader-tool__icon--voice {
+  color: $color-voice;
+  background: $color-voice-soft;
+  border-color: rgba(194, 89, 63, 0.22);
 }
 
 .reader-tool--play {
-  width: 98rpx;
-  height: 98rpx;
+  width: 100rpx;
+  height: 100rpx;
   color: #ffffff;
-  background: $color-primary;
+  background: $color-brand;
   box-shadow: $shadow-button;
 }
 
@@ -435,7 +471,7 @@ function goDetail() {
 .reader-tool__label {
   font-size: 20rpx;
   font-weight: 700;
-  color: $color-muted;
+  color: $color-ink-secondary;
 }
 
 .page-dots {
@@ -446,8 +482,8 @@ function goDetail() {
 }
 
 .page-dot { display:flex; align-items:center; justify-content:center; width:44px; height:44px; background:transparent; }
-.page-dot__mark { width:11rpx; height:11rpx; border-radius:50%; background:#d8d2c9; }
-.page-dot--active .page-dot__mark { width:28rpx; border-radius:$radius-pill; background:$color-primary; }
+.page-dot__mark { width:11rpx; height:11rpx; border-radius:50%; background:$color-line-strong; }
+.page-dot--active .page-dot__mark { width:28rpx; border-radius:$radius-pill; background:$color-brand; }
 
 .completion-card {
   margin-top: 26rpx;
@@ -460,20 +496,24 @@ function goDetail() {
   font-family: Georgia, "Times New Roman", serif;
   font-size: 38rpx;
   font-weight: 700;
-  color: $color-primary-dark;
+  color: $color-ink;
 }
 
 .completion-card__cn {
   display: block;
   margin-top: 9rpx;
   font-size: 23rpx;
-  color: $color-muted;
+  color: $color-ink-secondary;
+}
+
+.completion-card__game {
+  margin-top: 22rpx;
 }
 
 .completion-card__actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14rpx;
-  margin-top: 22rpx;
+  margin-top: 14rpx;
 }
 </style>

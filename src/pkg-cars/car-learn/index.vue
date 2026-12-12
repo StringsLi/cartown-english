@@ -1,6 +1,7 @@
 <template>
   <view class="page car-page">
     <PageTopbar section="真车声音卡" fallback="/pages/vehicles/index" />
+    <StorageFeedback />
     <AudioFeedback />
     <view class="ranking-header">
       <view class="ranking-header__copy">
@@ -64,6 +65,7 @@
 import ReadAlongLink from "@/components/ReadAlongLink.vue";
 import AudioFeedback from "@/components/AudioFeedback.vue";
 import PageTopbar from "@/components/PageTopbar.vue";
+import StorageFeedback from "@/components/StorageFeedback.vue";
 import { navigate } from "@/services/navigationService";
 import { onShow } from "@dcloudio/uni-app";
 import { computed, ref } from "vue";
@@ -118,7 +120,7 @@ function previousVehicle() {
 <style scoped lang="scss">
 .car-page {
   padding-bottom: calc(56rpx + env(safe-area-inset-bottom));
-  background: #f7f4ec;
+  background: $color-bg-canvas;
 }
 
 .ranking-header {
@@ -135,7 +137,7 @@ function previousVehicle() {
 
 .ranking-header__actions {
   display: flex;
-  flex: 0 0 92rpx;
+  flex: 0 0 100rpx;
   flex-direction: column;
   gap: 10rpx;
 }
@@ -144,7 +146,8 @@ function previousVehicle() {
   display: block;
   font-size: 18rpx;
   font-weight: 800;
-  color: #3c8066;
+  font-variant-numeric: tabular-nums;
+  color: $color-brand;
   text-align: center;
 }
 
@@ -152,14 +155,14 @@ function previousVehicle() {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 92rpx;
-  height: 62rpx;
-  min-height: 0;
+  width: 100rpx;
+  min-height: $touch-min;
   margin: 0;
-  padding: 0;
-  border: 1rpx solid rgba(36, 63, 80, 0.14);
-  border-radius: 6rpx;
-  background: #ffffff;
+  padding: 10rpx;
+  border: 1rpx solid $color-line;
+  border-radius: $radius-small;
+  background: $color-bg-surface;
+  box-shadow: $shadow-soft;
   line-height: 1;
   transition: background-color 120ms ease, transform 120ms ease;
 }
@@ -169,7 +172,7 @@ function previousVehicle() {
 }
 
 .map-shortcut--pressed {
-  background: #edf5f4;
+  background: $color-brand-soft;
   transform: translateY(1rpx);
 }
 
@@ -183,10 +186,11 @@ function previousVehicle() {
   align-items: baseline;
   justify-content: center;
   padding: 12rpx 16rpx;
-  border: 1rpx solid rgba(36, 63, 80, 0.14);
-  border-radius: 6rpx;
-  color: #243f50;
-  background: #ffffff;
+  border: 1rpx solid $color-line;
+  border-radius: $radius-small;
+  font-variant-numeric: tabular-nums;
+  color: $color-ink;
+  background: $color-bg-surface;
 }
 
 .ranking-header__current {
@@ -198,15 +202,15 @@ function previousVehicle() {
   margin-left: 4rpx;
   font-size: 19rpx;
   font-weight: 800;
-  color: #718087;
+  color: $color-ink-secondary;
 }
 
 .vehicle-stage {
   overflow: hidden;
-  border: 1rpx solid rgba(36, 63, 80, 0.13);
-  border-radius: 8rpx;
-  background: #ffffff;
-  box-shadow: 0 18rpx 38rpx rgba(38, 58, 70, 0.12);
+  border: 1rpx solid $color-line;
+  border-radius: $radius-card;
+  background: $color-bg-surface;
+  box-shadow: $shadow-soft;
 }
 
 .vehicle-facts {
@@ -231,7 +235,7 @@ function previousVehicle() {
   font-family: Georgia, "Times New Roman", serif;
   font-size: 35rpx;
   font-weight: 700;
-  color: #243f50;
+  color: $color-ink;
   line-height: 1.16;
 }
 
@@ -243,7 +247,7 @@ function previousVehicle() {
   display: block;
   margin-top: 9rpx;
   font-size: 22rpx;
-  color: #718087;
+  color: $color-ink-secondary;
 }
 
 .vehicle-facts__pronunciation {
@@ -254,54 +258,55 @@ function previousVehicle() {
   gap: 6rpx;
   font-size: 17rpx;
   font-weight: 800;
-  color: #718087;
+  color: $color-ink-secondary;
 }
 
 .vehicle-facts__pronounce {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 88rpx;
-  height: 88rpx;
-  border: 1rpx solid rgba(40, 123, 146, 0.26);
+  width: $touch-child;
+  height: $touch-child;
+  border: 1rpx solid rgba(47, 93, 80, 0.22);
   border-radius: 50%;
   font-size: 26rpx;
   color: #ffffff;
-  background: #287b92;
+  background: $color-brand;
+  box-shadow: $shadow-button;
 }
 
 .vehicle-facts__sentence {
   margin-top: 18rpx;
   font-size: 23rpx;
   font-weight: 800;
-  color: #426d61;
+  color: $color-brand;
 }
 
 .vehicle-learned {
   width: max-content;
   margin-top: 16rpx;
-  padding: 9rpx 15rpx;
-  border-radius: 24rpx;
+  padding: 9rpx 18rpx;
+  border-radius: $radius-pill;
   font-size: 19rpx;
   font-weight: 900;
   color: #ffffff;
-  background: #3c9b76;
+  background: $color-success;
 }
 
 .rank-progress {
   width: 100%;
-  height: 9rpx;
+  height: 12rpx;
   margin-top: 21rpx;
   overflow: hidden;
-  border-radius: 5rpx;
-  background: #dedbd2;
+  border-radius: $radius-pill;
+  background: $color-bg-subtle;
 }
 
 .rank-progress__fill {
   height: 100%;
   min-width: 2%;
   border-radius: inherit;
-  background: #287b92;
+  background: $color-brand;
   transition: width 180ms ease;
 }
 

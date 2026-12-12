@@ -1,5 +1,5 @@
 <template>
-  <view class="page recordings-page">
+  <view class="page page--parent recordings-page">
     <PageTopbar section="勇敢开口的声音纪念" fallback="/pkg-user/parent/index" />
     <text class="section-kicker">LITTLE VOICES, BIG MEMORIES</text>
     <text class="page-title">孩子的录音小册</text>
@@ -29,13 +29,15 @@
     <view v-if="!records.length" class="soft-card empty-card"><text class="empty-icon">♫</text><text class="card-title">还没有录音小纪念</text><text class="card-note">读一本绘本，点“跟我读”，录完会自动保存到这里。</text><BigButton label="去选一本绘本 ›" variant="ghost" @tap="goBooks" /></view>
     <view v-if="records.length" class="record-filter"><input v-model="search" aria-label="按句子或学习标题查找录音" placeholder="按句子或学习标题查找录音" /><scroll-view scroll-x class="book-filter"><button role="button" :aria-pressed="!selectedBook" :class="{'book-filter__active': !selectedBook}" @tap="selectedBook = ''">全部 {{ records.length }}</button><button role="button" v-for="choice in bookChoices" :key="choice.id" :aria-pressed="selectedBook === choice.id" :class="{'book-filter__active': selectedBook === choice.id}" @tap="selectedBook = choice.id">{{ choice.title }} · {{ choice.count }}</button></scroll-view><text class="card-note">找到 {{ visibleRecords.length }} 条声音小纪念</text></view>
     <view v-if="records.length && !visibleRecords.length" class="soft-card empty-card"><text class="card-title">换个句子找找看</text><BigButton label="显示全部录音" variant="ghost" @tap="search = ''; selectedBook = ''" /></view>
-    <view v-for="(record,index) in visibleRecords" :key="record.createdAt + ':' + record.sentence" class="soft-card record-card">
-      <text class="record-index">{{ String(index + 1).padStart(2,'0') }} · {{ record.sourceTitle || getBookById(record.bookId)?.title || '跟读练习' }}</text>
-      <text class="record-sentence">{{ record.sentence }}</text>
-      <text class="card-note">{{ record.createdAt }}{{ record.durationSeconds ? ` · ${record.durationSeconds} 秒` : '' }}</text>
-      <view class="action-row"><BigButton label="听我的录音 ▶" variant="ghost" :disabled="busy" @tap="listen(record)" /><BigButton label="导出音频 ↓" :disabled="busy" @tap="prepareAudio(record)" /></view>
-      <view v-if="recordPlaybackState.path === record.audioUrl" class="playback-note" role="status"><text>{{ playbackNote }}</text><button role="button" v-if="['loading','playing'].includes(recordPlaybackState.phase)" @tap="stopRecordPlayback">停止 ■</button></view>
-      <button role="button" v-if="getBookById(record.bookId)" class="read-again" @tap="readAgain(record)">回绘本，再读这句 ›</button>
+    <view v-if="visibleRecords.length" class="records-grid">
+      <view v-for="(record,index) in visibleRecords" :key="record.createdAt + ':' + record.sentence" class="soft-card record-card">
+        <text class="record-index">{{ String(index + 1).padStart(2,'0') }} · {{ record.sourceTitle || getBookById(record.bookId)?.title || '跟读练习' }}</text>
+        <text class="record-sentence">{{ record.sentence }}</text>
+        <text class="card-note">{{ record.createdAt }}{{ record.durationSeconds ? ` · ${record.durationSeconds} 秒` : '' }}</text>
+        <view class="action-row"><BigButton label="听我的录音 ▶" variant="ghost" :disabled="busy" @tap="listen(record)" /><BigButton label="导出音频 ↓" :disabled="busy" @tap="prepareAudio(record)" /></view>
+        <view v-if="recordPlaybackState.path === record.audioUrl" class="playback-note" role="status"><text>{{ playbackNote }}</text><button role="button" v-if="['loading','playing'].includes(recordPlaybackState.phase)" @tap="stopRecordPlayback">停止 ■</button></view>
+        <button role="button" v-if="getBookById(record.bookId)" class="read-again" @tap="readAgain(record)">回绘本，再读这句 ›</button>
+      </view>
     </view>
     <text class="privacy-note">录音默认保存在这台设备，仅在你点击保存并选择接收方后分享。</text>
     <BigButton label="返回家长中心" variant="ghost" @tap="goParent" />
@@ -118,13 +120,46 @@ function goParent() { navigate({ url: "/pkg-user/parent/index" }, "reLaunch"); }
 function readAgain(record: RepeatRecord) { stopRecordPlayback(); navigate({ url: `/pkg-reading/repeat/index?bookId=${encodeURIComponent(record.bookId)}&sentence=${encodeURIComponent(record.sentence)}` }); }
 </script>
 <style scoped lang="scss">
-.recordings-page { padding-bottom: 52rpx; }.archive-card,.ready-card,.record-card,.empty-card { padding: 28rpx; margin-top: 24rpx; }.archive-card { background: #e8efe2; }.ready-card { background: #fff1da; }.card-title { display: block; font-size: 29rpx; font-weight: 900; line-height: 1.5; }.card-note { display: block; color: $color-muted; font-size: 23rpx; line-height: 1.6; margin: 12rpx 0; }.action-row { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14rpx; margin-top: 22rpx; }.action-row :deep(.big-button) { padding: 0 12rpx; font-size: 24rpx; }.record-index { font-size: 20rpx; color: $color-coral; font-weight: 800; }.record-sentence { display: block; font-size: 34rpx; font-weight: 800; line-height: 1.5; margin-top: 14rpx; word-break: break-word; }.file-name { display: block; font-size: 20rpx; color: $color-muted; word-break: break-all; margin-bottom: 20rpx; }.empty-card { text-align: center; }.empty-icon { display: block; font-size: 65rpx; color: #b69b73; margin-bottom: 20rpx; }.privacy-note { display: block; padding: 28rpx 10rpx; font-size: 21rpx; line-height: 1.6; text-align: center; color: $color-muted; }
-</style>
-<style scoped lang="scss">
-.capacity-note,.working-note,.export-step { display: block; font-size: 22rpx; line-height: 1.6; color: #a66e30; margin: 14rpx 0; }.working-note { text-align: center; }.record-filter { margin-top: 28rpx; }.record-filter input { height: 86rpx; padding: 0 24rpx; border-radius: 22rpx; border: 1rpx solid #e5dfd4; background: #fffdf9; font-size: 25rpx; }.book-filter { white-space: nowrap; margin-top: 16rpx; }.book-filter button { display: inline-flex; align-items: center; min-height: 80rpx; padding: 0 24rpx; margin-right: 12rpx; font-size: 23rpx; color: #8a7e6b; background: #efeade; border-radius: 24rpx; }.book-filter .book-filter__active { background: #36554c; color: white; }.playback-note { display: flex; align-items: center; justify-content: space-between; gap: 14rpx; padding: 20rpx 0 0; color: #74836f; font-size: 23rpx; line-height: 1.5; }.playback-note text { flex: 1; }.playback-note button { flex: none; min-height: 76rpx; padding: 16rpx 20rpx; background: #e8eee1; border-radius: 20rpx; }.read-again { display: block; margin-top: 20rpx; padding: 18rpx 0; font-size: 22rpx; color: #95866f; }
-</style>
+.recordings-page { padding-bottom: 52rpx; }
+.archive-card, .ready-card, .record-card, .empty-card { padding: 28rpx; margin-top: 24rpx; }
+.archive-card { background: $color-brand-soft; border-color: rgba(47, 93, 80, 0.16); }
+.ready-card { background: $color-warning-soft; }
+.card-title { display: block; font-size: 29rpx; font-weight: 900; line-height: 1.5; color: $color-ink; }
+.card-note { display: block; color: $color-ink-secondary; font-size: 23rpx; line-height: 1.6; margin: 12rpx 0; }
+.action-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14rpx; margin-top: 22rpx; }
+.action-row :deep(.big-button) { padding: 0 12rpx; font-size: 24rpx; }
+.record-index { font-size: 20rpx; font-variant-numeric: tabular-nums; color: $color-voice; font-weight: 800; }
+.record-sentence { display: block; font-size: 34rpx; font-weight: 800; line-height: 1.5; margin-top: 14rpx; color: $color-ink; word-break: break-word; }
+.file-name { display: block; font-size: 20rpx; color: $color-ink-secondary; word-break: break-all; margin-bottom: 20rpx; }
+.empty-card { text-align: center; }
+.empty-icon { display: block; font-size: 65rpx; color: $color-reward; margin-bottom: 20rpx; }
+.privacy-note { display: block; padding: 28rpx 10rpx; font-size: 21rpx; line-height: 1.6; text-align: center; color: $color-ink-secondary; }
+.capacity-note, .working-note, .export-step { display: block; font-size: 22rpx; line-height: 1.6; color: $color-warning-ink; margin: 14rpx 0; }
+.working-note { text-align: center; }
+.record-filter { margin-top: 28rpx; }
+.record-filter input { min-height: $touch-child; padding: 0 24rpx; border-radius: $radius-button; border: 1rpx solid $color-line; background: $color-bg-surface; color: $color-ink; font-size: 25rpx; }
+.book-filter { white-space: nowrap; margin-top: 16rpx; }
+.book-filter button { display: inline-flex; align-items: center; min-height: $touch-min; padding: 0 24rpx; margin-right: 12rpx; font-size: 23rpx; font-weight: 700; color: $color-ink-secondary; background: $color-bg-subtle; border-radius: $radius-pill; }
+.book-filter .book-filter__active { background: $color-brand; color: #ffffff; }
+.playback-note { display: flex; align-items: center; justify-content: space-between; gap: 14rpx; padding: 20rpx 0 0; color: $color-brand; font-size: 23rpx; line-height: 1.5; }
+.playback-note text { flex: 1; }
+.playback-note button { flex: none; min-height: $touch-min; padding: 0 22rpx; background: $color-brand-soft; color: $color-brand; font-weight: 800; border-radius: $radius-pill; }
+.read-again { display: inline-flex; align-items: center; min-height: $touch-min; margin-top: 14rpx; font-size: 22rpx; font-weight: 700; color: $color-brand; }
+.send-file-button { display: flex; align-items: center; justify-content: center; min-height: $touch-child; padding: 0 30rpx; border-radius: $radius-pill; background: $color-reward; color: #ffffff; font-size: 16px; font-weight: 800; box-shadow: $shadow-button-warm; }
+.send-file-button[disabled] { opacity: 0.55; }
+.export-error { padding: 28rpx; margin-top: 24rpx; border-color: rgba(166, 59, 50, 0.25); background: $color-danger-soft; }
+.error-detail { display: block; margin-top: 14rpx; font-size: 22rpx; line-height: 1.6; word-break: break-all; color: $color-danger; }
 
-<style scoped lang="scss">
-.send-file-button { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 30rpx; border-radius: 999rpx; background: #c48a28; color: white; font-size: 16px; font-weight: 800; }
-.send-file-button[disabled] { opacity: .55; }.export-error { padding: 28rpx; margin-top: 24rpx; background: #fff1e9; }.error-detail { display: block; margin-top: 14rpx; font-size: 22rpx; line-height: 1.6; word-break: break-all; color: #985239; }
+@media (min-width: 680px) {
+  .records-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18rpx;
+    margin-top: 24rpx;
+  }
+
+  .records-grid .record-card {
+    margin-top: 0;
+  }
+}
 </style>

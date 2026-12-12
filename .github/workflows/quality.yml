@@ -1,25 +1,38 @@
 name: Mini program quality
 on:
   push:
-    branches: [main, feat/fuse-english-playground]
+    branches: [main]
   pull_request:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
-      - run: npm ci
-      - run: npm test
-      - run: npm run check:release
-      - run: npm run build:h5
-      - run: npm run build:mp-weixin
-      - uses: actions/upload-artifact@v4
+      - name: Install dependencies
+        run: npm ci
+      - name: Run unit and enterprise tests
+        run: npm test
+      - name: Check release readiness
+        run: npm run check:release
+      - name: Build H5 bundle
+        run: npm run build:h5
+      - name: Build WeChat Mini-Program bundle
+        run: npm run build:mp-weixin
+      - name: Upload WeChat Mini-Program artifact
+        uses: actions/upload-artifact@v4
         with:
           name: cartown-mp-weixin
           path: dist/build/mp-weixin

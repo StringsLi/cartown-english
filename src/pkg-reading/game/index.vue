@@ -1,19 +1,20 @@
 <template>
   <view class="page game-page">
     <PageTopbar section="小耳朵练习" fallback="/pages/books/index" />
+    <StorageFeedback />
     <AudioFeedback />
     <view class="game-hero soft-card">
-      <text class="section-kicker">Listen and Choose</text>
-      <text class="page-title">小游戏</text>
-      <text class="page-subtitle">听一个单词，选出它。答对不是目标，愿意再听一次才是目标。</text>
+      <text class="section-kicker">{{ book.title }} · LISTEN & CHOOSE</text>
+      <text class="page-title">单词听音小游戏</text>
+      <text class="page-subtitle">听一个单词，选出对应的图片。答对不是终点，愿意再听一次才是收获。</text>
     </view>
 
     <view v-if="!showResult && currentWord" class="quiz-card soft-card">
       <view class="quiz-card__top">
-        <text class="quiz-card__count">Question {{ questionIndex + 1 }} / {{ totalQuestions }}</text>
-        <text class="quiz-card__score">Score {{ score }}</text>
+        <text class="quiz-card__count">第 {{ questionIndex + 1 }} / {{ totalQuestions }} 题</text>
+        <text class="quiz-card__score">已答对 {{ score }}</text>
       </view>
-      <text class="quiz-card__title">Listen. What do you hear?</text>
+      <text class="quiz-card__title">听一听，选出你听到的单词</text>
       <AudioButton label="播放单词" :src="currentWord.audio" size="large" />
     </view>
 
@@ -44,6 +45,7 @@
       <text class="result-card__cn">今天的小耳朵很认真。</text>
       <view class="result-card__actions">
         <BigButton label="再玩一次" variant="warm" @tap="restartGame" />
+        <BigButton label="回绘本详情" variant="ghost" @tap="goBookDetail" />
         <BigButton label="返回首页" variant="ghost" @tap="goHome" />
       </view>
     </view>
@@ -54,6 +56,7 @@
 import CachedImage from "@/components/CachedImage.vue";
 import AudioFeedback from "@/components/AudioFeedback.vue";
 import PageTopbar from "@/components/PageTopbar.vue";
+import StorageFeedback from "@/components/StorageFeedback.vue";
 import { navigate } from "@/services/navigationService";
 import { shuffleChoices } from "@/utils/practice";
 import { computed, ref } from "vue";
@@ -148,13 +151,26 @@ function restartGame() {
   savedResult.value = false;
 }
 
+function goBookDetail() {
+  navigate({ url: `/pkg-reading/book-detail/index?bookId=${book.value.id}` }, "redirectTo");
+}
+
 function goHome() {
   navigate({ url: "/pages/index/index" }, "reLaunch");
 }
 </script>
 
 <style scoped lang="scss">
-.answer-note { margin-top:24rpx; padding:22rpx; border-radius:20rpx; background:#e8efe6; font-size:24rpx; line-height:1.5; color:#527769; }
+.answer-note {
+  margin-top: 24rpx;
+  padding: 22rpx;
+  border-radius: $radius-button;
+  background: $color-brand-soft;
+  font-size: 24rpx;
+  line-height: 1.5;
+  color: $color-brand-strong;
+}
+
 .game-page {
   padding-bottom: calc(56rpx + env(safe-area-inset-bottom));
 }
@@ -162,8 +178,8 @@ function goHome() {
 .game-hero {
   padding: 32rpx;
   background:
-    radial-gradient(circle at 92% 20%, rgba(223, 166, 45, 0.16), transparent 34%),
-    linear-gradient(135deg, #fffdf9 0%, #edf2e9 58%, #f7edda 100%);
+    radial-gradient(circle at 92% 20%, rgba(200, 138, 36, 0.16), transparent 34%),
+    linear-gradient(135deg, $color-bg-surface 0%, $color-brand-soft 58%, $color-reward-soft 100%);
 }
 
 .quiz-card {
@@ -183,15 +199,16 @@ function goHome() {
 .quiz-card__score {
   font-size: 23rpx;
   font-weight: 900;
-  color: $color-muted;
+  font-variant-numeric: tabular-nums;
+  color: $color-ink-secondary;
 }
 
 .quiz-card__title {
   display: block;
   margin-bottom: 28rpx;
-  font-size: 38rpx;
+  font-size: 36rpx;
   font-weight: 900;
-  color: $color-primary-dark;
+  color: $color-ink;
 }
 
 .choice-grid {
@@ -213,13 +230,13 @@ function goHome() {
 }
 
 .choice-card--correct {
-  border-color: rgba(145, 216, 168, 0.8);
-  background: rgba(145, 216, 168, 0.22);
+  border-color: $color-success;
+  background: $color-success-soft;
 }
 
 .choice-card--wrong {
-  border-color: rgba(255, 159, 122, 0.8);
-  background: rgba(255, 159, 122, 0.18);
+  border-color: $color-voice;
+  background: $color-voice-soft;
 }
 
 .choice-card__visual {
@@ -229,28 +246,22 @@ function goHome() {
   width: 100%;
   height: 190rpx;
   margin: 0 auto 18rpx;
-  border-radius: 30rpx;
-  background: linear-gradient(135deg, $color-sky-soft 0%, #ffffff 100%);
-}
-
-.choice-card__letter {
-  font-size: 48rpx;
-  font-weight: 900;
-  color: $color-primary;
+  border-radius: $radius-card;
+  background: $color-bg-subtle;
 }
 
 .choice-card__word {
   display: block;
   font-size: 30rpx;
   font-weight: 900;
-  color: $color-primary-dark;
+  color: $color-ink;
 }
 
 .choice-card__meaning {
   display: block;
   margin-top: 8rpx;
   font-size: 23rpx;
-  color: $color-muted;
+  color: $color-ink-secondary;
 }
 
 .game-next {
@@ -272,26 +283,27 @@ function goHome() {
 .result-card__en {
   font-size: 46rpx;
   font-weight: 900;
-  color: $color-primary-dark;
+  color: $color-ink;
 }
 
 .result-card__score {
   margin-top: 18rpx;
+  font-variant-numeric: tabular-nums;
   font-size: 64rpx;
   font-weight: 900;
-  color: $color-primary;
+  color: $color-brand;
 }
 
 .result-card__cn {
   margin-top: 12rpx;
   font-size: 27rpx;
-  color: $color-muted;
+  color: $color-ink-secondary;
 }
 
 .result-card__actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
   margin-top: 30rpx;
 }
 </style>

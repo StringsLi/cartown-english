@@ -123,4 +123,76 @@ for (const file of vueFiles) {
   }
 }
 
-console.log(`Design system checks passed: ${requiredScssTokens.length} SCSS tokens, ${requiredCssVars.length} CSS vars, ${pageEntries.length} routes, ${vueFiles.length} Vue components verified.`);
+// 8. Disallow inline HTML style="... background: #hex" attributes in Vue templates
+const inlineHexBackgroundPattern = /\sstyle="[^"]*background\s*:\s*#[0-9a-f]/i;
+for (const file of vueFiles) {
+  const source = fs.readFileSync(file, "utf8");
+  assert.ok(
+    !inlineHexBackgroundPattern.test(source),
+    `Inline hex background style found in ${path.relative(root, file)}; extract to SCSS class with design tokens`
+  );
+}
+
+// 9. Prevent regression of sharp 6rpx/8rpx card corners in polished visual modules
+const sharpRadiusFiles = [
+  "src/pkg-cars/car-learn/index.vue",
+  "src/pkg-cars/BestSellingCarPhoto.vue",
+  "src/pkg-world/world/index.vue"
+];
+for (const relPath of sharpRadiusFiles) {
+  const source = fs.readFileSync(path.join(root, relPath), "utf8");
+  assert.ok(
+    !/border-radius:\s*[68]rpx/i.test(source),
+    `Sharp 6rpx/8rpx border-radius found in ${relPath}; use design system radius tokens`
+  );
+}
+
+// 10. Ensure stateful progress/recording pages mount <StorageFeedback
+const storageFeedbackPages = [
+  "src/pages/index/index.vue",
+  "src/pages/books/index.vue",
+  "src/pkg-adventure/index/index.vue",
+  "src/pkg-adventure/delivery/index.vue",
+  "src/pkg-adventure/roleplay/index.vue",
+  "src/pkg-buddy/index/index.vue",
+  "src/pkg-buddy/story-recorder/index.vue",
+  "src/pkg-cars/car-colors/index.vue",
+  "src/pkg-cars/car-count/index.vue",
+  "src/pkg-cars/car-garage/index.vue",
+  "src/pkg-cars/car-learn/index.vue",
+  "src/pkg-cars/car-logos/index.vue",
+  "src/pkg-cars/car-traffic/index.vue",
+  "src/pkg-family/listen/index.vue",
+  "src/pkg-learning/playground-game/index.vue",
+  "src/pkg-reading/game/index.vue",
+  "src/pkg-reading/reader/index.vue",
+  "src/pkg-reading/recordings/index.vue",
+  "src/pkg-space/body/index.vue",
+  "src/pkg-space/index/index.vue",
+  "src/pkg-space/quiz/index.vue",
+  "src/pkg-speaking/record/index.vue",
+  "src/pkg-speech/index/index.vue",
+  "src/pkg-user/parent/index.vue",
+  "src/pkg-user/profile/index.vue",
+  "src/pkg-world/world/index.vue"
+];
+for (const relPath of storageFeedbackPages) {
+  const source = fs.readFileSync(path.join(root, relPath), "utf8");
+  assert.ok(
+    source.includes("<StorageFeedback"),
+    `Missing <StorageFeedback /> feedback banner in stateful page ${relPath}`
+  );
+}
+
+// 11. Ensure book-detail and reader expose /pkg-reading/game/index
+for (const relPath of ["src/pkg-reading/book-detail/index.vue", "src/pkg-reading/reader/index.vue"]) {
+  const source = fs.readFileSync(path.join(root, relPath), "utf8");
+  assert.ok(
+    source.includes("/pkg-reading/game/index"),
+    `Missing /pkg-reading/game/index entry link in ${relPath}`
+  );
+}
+
+console.log(
+  `Design system checks passed: ${requiredScssTokens.length} SCSS tokens, ${requiredCssVars.length} CSS vars, ${pageEntries.length} routes, ${vueFiles.length} Vue components, ${storageFeedbackPages.length} StorageFeedback pages verified.`
+);
