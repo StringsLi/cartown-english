@@ -59,6 +59,7 @@
       <BigButton label="回学习页" variant="ghost" @tap="goReader" />
       <BigButton label="完成跟读" variant="warm" @tap="goBack" />
     </view>
+    <PrivacySheet />
   </view>
 </template>
 
@@ -69,6 +70,7 @@ import { onLoad, onShow, onHide, onUnload } from "@dcloudio/uni-app";
 import AudioFeedback from "@/components/AudioFeedback.vue";
 import AudioButton from "@/components/AudioButton.vue";
 import BigButton from "@/components/BigButton.vue";
+import PrivacySheet from "@/components/PrivacySheet.vue";
 import { decodeRouteText, resolveBookId, getBookById, getBookPages, getTodayBook } from "@/services/bookService";
 import { recordPlaybackState, playRecord, startRecord, stopRecord, stopRecordPlayback, cancelPendingRecord, RecordPermissionError, RecordSaveError, saveRecordFile, type SavedRecording } from "@/services/recordService";
 import { getRepeatRecords, saveRepeatRecord, flushLearningState } from "@/services/progressService";

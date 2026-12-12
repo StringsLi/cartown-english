@@ -72,14 +72,14 @@ const themeLabel = computed(() => getThemeLabel(props.book.theme));
 
 .book-card__read {
   position: absolute;
-  top: 18rpx;
-  right: 18rpx;
-  padding: 8rpx 16rpx;
+  top: 16rpx;
+  right: 16rpx;
+  padding: 6rpx 14rpx;
   border-radius: $radius-pill;
-  font-size: 22rpx;
-  font-weight: 900;
-  color: $color-primary-dark;
-  background: rgba(255, 255, 255, 0.92);
+  font-size: 21rpx;
+  font-weight: 800;
+  color: $color-success;
+  background: rgba(255, 253, 249, 0.94);
 }
 
 .book-card__body {
@@ -91,7 +91,7 @@ const themeLabel = computed(() => getThemeLabel(props.book.theme));
   display: block;
   font-size: 30rpx;
   font-weight: 800;
-  color: $color-primary-dark;
+  color: $color-ink;
   letter-spacing: 0;
 }
 
@@ -99,7 +99,7 @@ const themeLabel = computed(() => getThemeLabel(props.book.theme));
   display: block;
   margin-top: 8rpx;
   font-size: 22rpx;
-  color: $color-muted;
+  color: $color-ink-secondary;
   letter-spacing: 0;
 }
 
@@ -109,7 +109,7 @@ const themeLabel = computed(() => getThemeLabel(props.book.theme));
   margin-top: 8rpx;
   overflow: hidden;
   font-size: 23rpx;
-  color: $color-muted;
+  color: $color-ink-secondary;
   line-height: 1.42;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -119,16 +119,16 @@ const themeLabel = computed(() => getThemeLabel(props.book.theme));
   display: flex;
   flex-wrap: wrap;
   gap: 10rpx;
-  margin-top: 18rpx;
+  margin-top: 16rpx;
 }
 
 .book-card__word {
-  padding: 8rpx 14rpx;
+  padding: 6rpx 14rpx;
   border-radius: $radius-pill;
   font-size: 22rpx;
   font-weight: 800;
-  color: $color-primary-dark;
-  background: #eef2ef;
+  color: $color-brand;
+  background: $color-brand-soft;
 }
 
 .book-card--horizontal {

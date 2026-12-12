@@ -33,20 +33,36 @@ const pageShareTitles: Record<string, string> = {
   "pkg-cars/car-traffic/index": "红灯停绿灯行，一起认识交通规则",
   "pkg-cars/car-stories/index": "有趣的小汽车故事等你来听",
   "pkg-cars/car-garage/index": "来看看我的小汽车收藏",
+  "pkg-learning/car-logos/index": "挑战认识 50 个常见汽车品牌",
+  "pkg-learning/car-colors/index": "听颜色，找到正确的小汽车",
+  "pkg-learning/car-count/index": "数一数，看看有几辆小汽车",
+  "pkg-learning/car-traffic/index": "红灯停绿灯行，一起认识交通规则",
+  "pkg-learning/car-stories/index": "有趣的小汽车故事等你来听",
+  "pkg-learning/car-garage/index": "来看看我的小汽车收藏",
   "pkg-learning/playground/index": "八个英语主题，和孩子听一听、找一找",
   "pkg-learning/playground-game/index": "一起玩小小英语主题游戏",
   "pkg-adventure/index/index": "车车英语小冒险，开车送水果、一起演英语",
   "pkg-adventure/delivery/index": "送货小司机，听英语完成一趟水果快递",
   "pkg-adventure/roleplay/index": "亲子小剧场，你一句、我一句，演出英语小故事",
   "pkg-world/world/index": "跟着车车一起探索世界",
+  "pkg-reading/recordings/index": "孩子的录音小册，留住开口成长的小纪念",
   "pkg-reading/book-detail/index": "亲子绘本时间，一起听故事",
   "pkg-reading/reader/index": "这本绘本真有趣，一起听一听",
   "pkg-reading/point-read/index": "点一点图片，发现更多英语声音",
   "pkg-reading/repeat/index": "跟我读一句，一起练习自然表达",
   "pkg-reading/game/index": "来玩一个轻松的英语小游戏",
+  "pkg-family/listen/index": "故事陪听室，暖心睡前故事与儿歌陪伴",
+  "pkg-family/routines/index": "生活里的英语，刷牙穿衣边玩边说",
+  "pkg-speech/index/index": "小小演说家，每天一分钟自信表达",
+  "pkg-voice/index/index": "英文演说小书架，先听示范再轻声说",
+  "pkg-buddy/index/index": "英语小搭档，和哔哔聊一聊、猜单词",
+  "pkg-buddy/story-recorder/index": "故事录音机，录下孩子自己的成长小故事",
   "pkg-user/parent/index": "车车英语乐园，记录孩子的每次进步",
-  "pkg-user/profile/index": "车车英语乐园，陪孩子快乐探索"
+  "pkg-user/profile/index": "车车英语乐园，陪孩子快乐探索",
+  "pkg-user/wordbook/index": "我的单词本，收藏、点读与温故知新"
 };
+
+export const PAGE_SHARE_TITLES: Readonly<Record<string, string>> = pageShareTitles;
 
 function getCurrentPage(): RuntimePage {
   const pages = getCurrentPages() as unknown as RuntimePage[];

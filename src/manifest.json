@@ -8,6 +8,7 @@
   "mp-weixin": {
     "appid": "wx41ac769b99219ff5",
     "lazyCodeLoading": "requiredComponents",
+    "__usePrivacyCheck__": true,
     "setting": {
       "urlCheck": false,
       "es6": true

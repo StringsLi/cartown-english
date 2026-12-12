@@ -1,7 +1,7 @@
 # 车车英语乐园
 
 <p align="center">
-  <img src="src/static/ui/cartown-mini-program-icon-144.png" width="112" alt="车车英语乐园图标" />
+  <img src="docs/ui-audit/cartown-mini-program-icon-144.png" width="112" alt="车车英语乐园图标" />
 </p>
 
 <p align="center">

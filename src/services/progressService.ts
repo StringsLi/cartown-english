@@ -1,7 +1,7 @@
 import { mockBooks } from "@/mock/books";
 import type { GameRecord, ReadStatus, RepeatRecord, UserProgress } from "@/types/book";
 import { formatDateTime, isYesterday, todayKey } from "@/utils/date";
-import { getStorage, removeStorage, setStorage } from "@/utils/storage";
+import { getStorage, removeSavedAudioFile, removeStorage, setStorage } from "@/utils/storage";
 
 const STORAGE_KEY = "little_english_book_progress";
 const DEFAULT_USER_ID = "local_child";
@@ -169,7 +169,10 @@ export function saveRepeatRecord(record: Omit<RepeatRecord, "userId" | "createdA
     ...record
   };
 
-  state.repeatRecords = [nextRecord, ...state.repeatRecords].slice(0, MAX_REPEAT_RECORDS);
+  const previousRecords = state.repeatRecords;
+  const nextRecords = [nextRecord, ...previousRecords].slice(0, MAX_REPEAT_RECORDS);
+  state.repeatRecords = nextRecords;
+  cleanupEvictedRecordFiles(previousRecords, nextRecords);
   saveLearningState(state);
 
   return nextRecord;
@@ -181,6 +184,7 @@ export function getRepeatRecords(): RepeatRecord[] {
 
 export function mergeRepeatRecords(records: RepeatRecord[], repairExisting = false): { added: number; total: number; repaired: number } {
   const state = getLearningState();
+  const previousRecords = [...state.repeatRecords];
   let repaired = 0;
   if (repairExisting) {
     const replacements = new Map(records.map(r => [repeatRecordKey(r), r]));
@@ -202,6 +206,7 @@ export function mergeRepeatRecords(records: RepeatRecord[], repairExisting = fal
   state.repeatRecords = [...incoming, ...state.repeatRecords]
     .sort((first, second) => second.createdAt.localeCompare(first.createdAt))
     .slice(0, MAX_REPEAT_RECORDS);
+  cleanupEvictedRecordFiles(previousRecords, state.repeatRecords);
   saveLearningState(state);
 
   const savedKeys = new Set(state.repeatRecords.map(repeatRecordKey));
@@ -284,12 +289,26 @@ export function getRecentProgress(limit = 3): UserProgress[] {
 }
 
 export function clearLearningData(): void {
+  const existingRecords = cachedState?.repeatRecords ?? getStorage<LearningState>(STORAGE_KEY)?.repeatRecords ?? [];
+  for (const url of new Set(existingRecords.map((item) => item.audioUrl).filter(Boolean))) {
+    removeSavedAudioFile(url);
+  }
   cachedState = null;
   if (saveTimer) {
     clearTimeout(saveTimer);
     saveTimer = null;
   }
   removeStorage(STORAGE_KEY);
+}
+
+function cleanupEvictedRecordFiles(previousRecords: RepeatRecord[], nextRecords: RepeatRecord[]): void {
+  const retained = new Set(nextRecords.map((item) => item.audioUrl).filter(Boolean));
+  const candidates = new Set(previousRecords.map((item) => item.audioUrl).filter(Boolean));
+  for (const url of candidates) {
+    if (!retained.has(url)) {
+      removeSavedAudioFile(url);
+    }
+  }
 }
 
 function touchStudyStreak(state: LearningState): void {
