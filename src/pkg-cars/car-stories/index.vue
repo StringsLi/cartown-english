@@ -201,6 +201,12 @@ function goLibrary() {
   line-height: 1.5;
 }
 
+@media (min-width: 680px) {
+  .vehicle-books-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (min-width: 900px) {
   .vehicle-books-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));

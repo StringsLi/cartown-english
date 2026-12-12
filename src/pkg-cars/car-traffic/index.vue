@@ -1,11 +1,13 @@
 <template>
   <view class="page traffic-page">
     <PageTopbar section="听动作 · 一起做" fallback="/pages/vehicles/index" />
-    <AudioFeedback /><ReadAlongLink :source-key="'car-traffic-' + prompt.id" :title="'红绿灯动作'" :text="prompt.task" :audio="phraseAudioPath(prompt.task)" :return-url="'/pkg-cars/car-traffic/index'"  />
+    <StorageFeedback />
+    <AudioFeedback />
     <view class="traffic-hero soft-card">
       <text class="section-kicker">Traffic Light</text>
       <text class="page-title">红绿灯动作</text>
       <text class="page-subtitle">{{ prompt.task }} · {{ feedback }}</text>
+      <ReadAlongLink class="hero-read-along" :source-key="'car-traffic-' + prompt.id" :title="'红绿灯动作'" :text="prompt.task" :audio="phraseAudioPath(prompt.task)" :return-url="'/pkg-cars/car-traffic/index'" />
     </view>
 
     <view class="traffic-scene soft-card">
@@ -32,6 +34,7 @@
 import ReadAlongLink from "@/components/ReadAlongLink.vue";
 import AudioFeedback from "@/components/AudioFeedback.vue";
 import PageTopbar from "@/components/PageTopbar.vue";
+import StorageFeedback from "@/components/StorageFeedback.vue";
 import { computed, ref } from "vue";
 import BigButton from "@/components/BigButton.vue";
 import PremiumVehicleImage from "@/components/PremiumVehicleImage.vue";
@@ -81,8 +84,9 @@ function nextRound() {
 </script>
 
 <style scoped lang="scss">
-.round-next { margin-top:24rpx; }
-.prompt-hint { display:block; margin-top:18rpx; font-size:24rpx; line-height:1.7; color:$color-muted; text-align:center; }
+.hero-read-along { margin-top: 16rpx; }
+.round-next { margin-top: 24rpx; }
+.prompt-hint { display: block; margin-top: 18rpx; font-size: 24rpx; line-height: 1.7; color: $color-ink-secondary; text-align: center; }
 .traffic-page {
   padding-bottom: calc(56rpx + env(safe-area-inset-bottom));
 }
@@ -90,8 +94,8 @@ function nextRound() {
 .traffic-hero {
   padding: 32rpx;
   background:
-    radial-gradient(circle at 92% 20%, rgba(223, 166, 45, 0.16), transparent 34%),
-    linear-gradient(135deg, #fffdf9 0%, #edf2e9 58%, #f7edda 100%);
+    radial-gradient(circle at 92% 20%, rgba(200, 138, 36, 0.16), transparent 34%),
+    linear-gradient(135deg, $color-bg-surface 0%, $color-brand-soft 58%, $color-reward-soft 100%);
 }
 
 .traffic-scene {
@@ -113,7 +117,7 @@ function nextRound() {
   gap: 22rpx;
   padding: 24rpx;
   border-radius: 42rpx;
-  background: $color-primary-dark;
+  background: $color-ink;
 }
 
 .traffic-light__dot {

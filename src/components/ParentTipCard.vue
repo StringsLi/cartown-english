@@ -37,7 +37,7 @@ const props = withDefaults(
 <style scoped lang="scss">
 .parent-tip {
   padding: 30rpx;
-  background: #fffdf9;
+  background: $color-bg-surface;
 }
 
 .parent-tip--compact {
@@ -48,7 +48,7 @@ const props = withDefaults(
   display: block;
   font-size: 31rpx;
   font-weight: 800;
-  color: $color-primary-dark;
+  color: $color-ink;
   letter-spacing: 0;
 }
 
@@ -62,14 +62,14 @@ const props = withDefaults(
 .parent-tip__question {
   padding: 20rpx;
   border-radius: $radius-small;
-  background: #f5f1ea;
+  background: $color-bg-subtle;
 }
 
 .parent-tip__en {
   display: block;
   font-size: 28rpx;
   font-weight: 800;
-  color: $color-primary-dark;
+  color: $color-ink;
   letter-spacing: 0;
 }
 
@@ -77,7 +77,7 @@ const props = withDefaults(
   display: block;
   margin-top: 8rpx;
   font-size: 24rpx;
-  color: $color-muted;
+  color: $color-ink-secondary;
   letter-spacing: 0;
 }
 
@@ -85,7 +85,7 @@ const props = withDefaults(
   display: block;
   margin-top: 22rpx;
   font-size: 25rpx;
-  color: $color-muted;
+  color: $color-ink-secondary;
   line-height: 1.5;
 }
 </style>

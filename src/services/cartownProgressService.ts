@@ -145,20 +145,26 @@ export function completeCartownVehicle(vehicleId: string): { earned: boolean; pr
 export function clearCartownProgress(): boolean {
   let cleared = clearPlaygroundLearning();
   const storyKey = "cartown_story_library_v1";
-  try {
-    const stories = uni.getStorageSync(storyKey);
-    if (!removeStorage(storyKey)) cleared = false;
-    else if (Array.isArray(stories)) {
-      for (const story of stories) {
-        if (story?.recording?.filePath) removeLocalFile(story.recording.filePath);
+  const stories = getStorage<Array<{ recording?: { filePath?: unknown } }>>(storyKey);
+  if (!removeStorage(storyKey)) cleared = false;
+  else if (Array.isArray(stories)) {
+    for (const story of stories) {
+      if (typeof story?.recording?.filePath === "string" && story.recording.filePath) {
+        removeLocalFile(story.recording.filePath);
       }
     }
-  } catch {
-    cleared = false;
+  }
+  const speechDraftKey = "cartown_speech_draft_v1";
+  const speechDraft = getStorage<{ path?: unknown; tempFilePath?: unknown }>(speechDraftKey);
+  if (!removeStorage(speechDraftKey)) cleared = false;
+  else {
+    for (const candidate of new Set([speechDraft?.path, speechDraft?.tempFilePath])) {
+      if (typeof candidate === "string" && candidate) removeLocalFile(candidate);
+    }
   }
   for (const key of [
     "cartown_space_learning_v1", "cartown_life_routines_v1", "cartown_listening_queue_v1",
-    "cartown_daily_speech_v1", "cartown_speech_draft_v1", "cartown_read_along_contexts_v1",
+    "cartown_daily_speech_v1", "cartown_read_along_contexts_v1",
     "cartown_book_filters_v1", "cartown_country_view", "cartown_explored_countries", "cartown_daily_countries"
   ]) {
     if (!removeStorage(key)) cleared = false;

@@ -101,7 +101,7 @@ function showCredits() { uni.showModal({title:'图片与科普来源',content:'�
   display: flex; align-items: center; justify-content: center; min-height: 44px;
   padding: 0 22rpx; border-radius: 20rpx; font-size: 24rpx; color: #99aac2;
 }
-.scene-tabs .scene-tab--active { background: #202d40; color: #f2f5fa; font-weight: 650; }
+.scene-tabs .scene-tab--active { background: #202d40; color: #f2f5fa; font-weight: 700; }
 .focus-stage { position: relative; isolation: isolate; overflow: hidden; }
 .planet-halo {
   position: absolute; left: 50%; top: 45%; width: 47%; height: 31%; border-radius: 50%;

@@ -26,27 +26,27 @@ const props = withDefaults(
   gap: 12rpx;
   min-height: 62rpx;
   padding: 0 20rpx;
-  border: 1rpx solid rgba(38, 61, 89, 0.12);
+  border: 1rpx solid $color-line;
   border-radius: $radius-pill;
-  background: #eef2ef;
-  box-shadow: 0 8rpx 18rpx rgba(47, 58, 74, 0.04);
+  background: $color-brand-soft;
+  box-shadow: $shadow-soft;
 }
 
 .word-chip--active {
-  border-color: rgba(196, 138, 40, 0.34);
-  background: #f2e5c8;
+  border-color: rgba(200, 138, 36, 0.35);
+  background: $color-reward-soft;
 }
 
 .word-chip__word {
   font-size: 28rpx;
   font-weight: 800;
-  color: $color-primary-dark;
+  color: $color-ink;
   letter-spacing: 0;
 }
 
 .word-chip__meaning {
   font-size: 23rpx;
-  color: $color-muted;
+  color: $color-ink-secondary;
   letter-spacing: 0;
 }
 </style>

@@ -8,6 +8,9 @@
 
 <script setup lang="ts">
 import { navigate } from "@/services/navigationService";
+import { usePageShare } from "@/composables/usePageShare";
+
+usePageShare();
 function openHome() {
   navigate({ url: "/pages/index/index" }, "reLaunch");
 }

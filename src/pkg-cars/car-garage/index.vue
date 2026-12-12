@@ -1,6 +1,7 @@
 <template>
   <view class="page garage-page">
     <PageTopbar section="我的收藏" fallback="/pages/vehicles/index" />
+    <StorageFeedback />
     <AudioFeedback />
     <view class="garage-hero soft-card">
       <view>
@@ -31,6 +32,7 @@
 <script setup lang="ts">
 import AudioFeedback from "@/components/AudioFeedback.vue";
 import PageTopbar from "@/components/PageTopbar.vue";
+import StorageFeedback from "@/components/StorageFeedback.vue";
 import { onShow } from "@dcloudio/uni-app";
 import { computed, ref } from "vue";
 import PremiumVehicleImage from "@/components/PremiumVehicleImage.vue";
@@ -55,7 +57,7 @@ function playVehicle(vehicle: Vehicle, index: number) {
 </script>
 
 <style scoped lang="scss">
-.garage-summary { display:flex; flex-direction:column; gap:10rpx; margin-top:20rpx; padding:24rpx; font-size:25rpx; font-weight:800; color:$color-primary-dark; } .garage-summary text + text { font-size:22rpx; font-weight:400; color:$color-muted; }
+.garage-summary { display:flex; flex-direction:column; gap:10rpx; margin-top:20rpx; padding:24rpx; font-size:25rpx; font-weight:800; color:$color-ink; } .garage-summary text + text { font-size:22rpx; font-weight:400; color:$color-ink-secondary; }
 .garage-page {
   padding-bottom: calc(56rpx + env(safe-area-inset-bottom));
 }
@@ -67,7 +69,7 @@ function playVehicle(vehicle: Vehicle, index: number) {
   padding: 32rpx;
   background:
     radial-gradient(circle at 92% 20%, rgba(223, 166, 45, 0.16), transparent 34%),
-    linear-gradient(135deg, #fffdf9 0%, #edf2e9 58%, #f7edda 100%);
+    linear-gradient(135deg, $color-bg-surface 0%, $color-brand-soft 58%, $color-reward-soft 100%);
 }
 
 .garage-hero__stars {
@@ -77,7 +79,7 @@ function playVehicle(vehicle: Vehicle, index: number) {
   padding: 22rpx 8rpx;
   border-radius: 34rpx;
   text-align: center;
-  background: rgba(255, 214, 107, 0.72);
+  background: $color-reward-soft;
 }
 
 .garage-hero__value,
@@ -118,7 +120,7 @@ function playVehicle(vehicle: Vehicle, index: number) {
   aspect-ratio: 1 / 1;
   overflow: hidden;
   border-radius: $radius-small;
-  background: #eef2f3;
+  background: $color-bg-subtle;
 }
 
 .garage-card--locked {
@@ -151,6 +153,12 @@ function playVehicle(vehicle: Vehicle, index: number) {
   display: block;
   margin-top: 6rpx;
   font-size: 23rpx;
-  color: $color-muted;
+  color: $color-ink-secondary;
+}
+
+@media (min-width: 680px) {
+  .garage-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 </style>

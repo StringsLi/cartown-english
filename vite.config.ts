@@ -14,7 +14,7 @@ export default defineConfig({
       // chunk, rather than absorbing them into whichever page imports first.
       options.manualChunks = undefined;
       options.codeSplitting = { groups: [
-        { name: "services/recordService", test: /[\\/]src[\\/](?:services[\\/](?:recordService|progressService|audioService)|utils[\\/](?:date|storage))\.ts$/, priority: 100 },
+        { name: "services/recordService", test: /[\\/]src[\\/](?:services[\\/](?:recordService|progressService|audioService|storageRegistry|privacyService|loggerService|entitlementService)|utils[\\/](?:date|storage|parentGate))\.ts$/, priority: 100 },
         { name: (id, context) => manualChunks(id, { getModuleInfo: context.getModuleInfo }) }
       ] };
       return options;

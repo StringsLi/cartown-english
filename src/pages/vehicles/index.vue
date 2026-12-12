@@ -123,7 +123,29 @@ function goStation(path: string) {
 </script>
 
 <style scoped lang="scss">
-.vehicle-reading { padding:24rpx; margin-bottom:20rpx; }.vehicle-reading__word,.vehicle-reading__sentence { display:block; line-height:1.6; }.vehicle-reading__word { font-size:28rpx; font-weight:800; }.vehicle-reading__sentence { font-size:24rpx; margin-top:12rpx; }
+.vehicle-reading {
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+}
+
+.vehicle-reading__word,
+.vehicle-reading__sentence {
+  display: block;
+  line-height: 1.6;
+}
+
+.vehicle-reading__word {
+  font-size: 28rpx;
+  font-weight: 800;
+  color: $color-ink;
+}
+
+.vehicle-reading__sentence {
+  font-size: 24rpx;
+  margin-top: 10rpx;
+  color: $color-ink-secondary;
+}
+
 .topic-header {
   display: flex;
   align-items: flex-start;
@@ -136,20 +158,21 @@ function goStation(path: string) {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 64rpx;
-  height: 64rpx;
-  border: 1rpx solid rgba(185, 95, 61, 0.16);
+  flex: none;
+  width: $touch-min;
+  height: $touch-min;
+  border: 1rpx solid rgba(194, 89, 63, 0.22);
   border-radius: 50%;
-  font-size: 20rpx;
-  color: $color-primary;
-  background: #f8eee8;
+  font-size: 24rpx;
+  color: $color-voice;
+  background: $color-voice-soft;
 }
 
 .vehicle-hero {
   position: relative;
   min-height: 250rpx;
   overflow: hidden;
-  background: #cbd7da;
+  background: $color-sky-soft;
 }
 
 .vehicle-hero__copy {
@@ -168,7 +191,7 @@ function goStation(path: string) {
 .vehicle-hero__eyebrow {
   font-size: 22rpx;
   font-weight: 800;
-  color: #ffd96e;
+  color: $color-reward-soft;
 }
 
 .vehicle-hero__title {
@@ -182,7 +205,7 @@ function goStation(path: string) {
 .vehicle-hero__desc {
   margin-top: 8rpx;
   font-size: 22rpx;
-  color: rgba(255, 255, 255, 0.86);
+  color: rgba(255, 255, 255, 0.88);
 }
 
 .vehicle-hero__image,
@@ -195,9 +218,8 @@ function goStation(path: string) {
 
 .vehicle-hero__shade {
   z-index: 1;
-  background: linear-gradient(90deg, rgba(21, 43, 52, 0.9) 0%, rgba(21, 43, 52, 0.58) 58%, rgba(21, 43, 52, 0.08) 100%);
+  background: linear-gradient(90deg, rgba(36, 59, 53, 0.92) 0%, rgba(36, 59, 53, 0.58) 58%, rgba(36, 59, 53, 0.08) 100%);
 }
-
 
 .station-scroll {
   margin: 18rpx -28rpx 0;
@@ -212,12 +234,13 @@ function goStation(path: string) {
 
 .station-tab {
   min-width: 136rpx;
-  min-height: 80rpx;
+  min-height: $touch-min;
   padding: 12rpx 18rpx;
   border: 1rpx solid $color-line;
   border-radius: $radius-small;
   text-align: left;
-  background: #fffdf9;
+  background: $color-bg-surface;
+  box-shadow: $shadow-soft;
 }
 
 .station-tab__tag,
@@ -228,14 +251,14 @@ function goStation(path: string) {
 .station-tab__tag {
   font-size: 18rpx;
   font-weight: 800;
-  color: $color-primary;
+  color: $color-brand;
 }
 
 .station-tab__title {
   margin-top: 4rpx;
   font-size: 22rpx;
   font-weight: 800;
-  color: $color-primary-dark;
+  color: $color-ink;
 }
 
 .vehicle-grid {
@@ -262,7 +285,7 @@ function goStation(path: string) {
   width: 100%;
   height: 170rpx;
   border-radius: $radius-small;
-  background: #f2f0e9;
+  background: $color-bg-subtle;
 }
 
 .vehicle-word__image {
@@ -274,21 +297,21 @@ function goStation(path: string) {
   margin-top: 13rpx;
   font-size: 25rpx;
   font-weight: 800;
-  color: $color-primary-dark;
+  color: $color-ink;
 }
 
 .vehicle-word__en {
   margin-top: 3rpx;
   font-size: 21rpx;
-  color: $color-muted;
+  color: $color-ink-secondary;
   text-transform: capitalize;
 }
 
 .vehicle-word__listen {
   margin-top: 8rpx;
-  font-size: 19rpx;
-  font-weight: 700;
-  color: $color-primary;
+  font-size: 20rpx;
+  font-weight: 800;
+  color: $color-brand;
 }
 
 .brand-section {
@@ -311,19 +334,19 @@ function goStation(path: string) {
 .brand-section__eyebrow {
   font-size: 19rpx;
   font-weight: 800;
-  color: $color-primary;
+  color: $color-brand;
 }
 
 .brand-section__title {
   margin-top: 5rpx;
   font-size: 27rpx;
   font-weight: 800;
-  color: $color-primary-dark;
+  color: $color-ink;
 }
 
 .brand-section__more {
   font-size: 20rpx;
-  color: $color-muted;
+  color: $color-ink-secondary;
 }
 
 .brand-row {
@@ -333,7 +356,7 @@ function goStation(path: string) {
   margin-top: 18rpx;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 680px) {
   .vehicle-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

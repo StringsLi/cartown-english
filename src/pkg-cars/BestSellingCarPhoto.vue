@@ -51,16 +51,17 @@ defineProps<{
   min-height: 56rpx;
   overflow: hidden;
   border: 1rpx solid rgba(255, 255, 255, 0.54);
-  border-radius: 6rpx;
+  border-radius: $radius-pill;
   color: #ffffff;
-  background: rgba(24, 49, 59, 0.82);
+  background: rgba(36, 59, 53, 0.84);
   backdrop-filter: blur(10rpx);
 }
 
 .car-photo__rank-label,
 .car-photo__rank-value {
-  padding: 0 14rpx;
+  padding: 0 16rpx;
   font-weight: 900;
+  font-variant-numeric: tabular-nums;
 }
 
 .car-photo__rank-label {
@@ -73,8 +74,8 @@ defineProps<{
   align-items: center;
   align-self: stretch;
   font-size: 25rpx;
-  color: #243f50;
-  background: #ffd96e;
+  color: $color-warning-ink;
+  background: $color-reward-soft;
 }
 
 .car-photo__caption {

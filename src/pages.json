@@ -318,16 +318,16 @@
           "path": "index/index",
           "style": {
             "navigationBarTitleText": "英语小搭档",
-            "navigationBarBackgroundColor": "#F4F7EE",
-            "backgroundColor": "#F4F7EE"
+            "navigationBarBackgroundColor": "#FBF7EF",
+            "backgroundColor": "#FBF7EF"
           }
         },
         {
           "path": "story-recorder/index",
           "style": {
             "navigationBarTitleText": "故事录音机",
-            "navigationBarBackgroundColor": "#F7F5ED",
-            "backgroundColor": "#F7F5ED"
+            "navigationBarBackgroundColor": "#FBF7EF",
+            "backgroundColor": "#FBF7EF"
           }
         }
       ]

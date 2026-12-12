@@ -66,11 +66,11 @@ function loader(withWx = true) {
   cloudAvailable = true; assert.match(await cache.resolveCachedMedia(cloudFile,'image'),/^saved-/,'failed requests release the in-flight lock');
   const h5 = loader(false); assert.equal(await h5.resolveCachedMedia('https://media.test/audio','audio'),'https://media.test/audio');
   await assert.rejects(h5.resolveCachedMedia(cloudFile,'image'),/CloudBase is unavailable/);
-  // Verify concurrency cap (<= 6 active downloads) and quota-recovery eviction when total < 40 MB.
+  // Verify concurrency cap (<= 4 active downloads) and quota-recovery eviction when total < 40 MB.
   const limited = loader();
   const batch = Array.from({length: 10}, (_, i) => limited.resolveCachedMedia(`https://media.test/batch-${i}.png`, 'image'));
   await Promise.resolve();
-  assert.equal(queuedSlow.length, 6, 'at most 6 concurrent downloads run at once');
+  assert.equal(queuedSlow.length, 4, 'at most 4 concurrent downloads run at once');
   while (queuedSlow.length) {
     const next = queuedSlow.shift();
     next.success({statusCode:200, tempFilePath:'tmp-batch'});

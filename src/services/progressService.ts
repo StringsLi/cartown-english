@@ -1,7 +1,7 @@
 import { mockBooks } from "@/mock/books";
 import type { GameRecord, ReadStatus, RepeatRecord, UserProgress } from "@/types/book";
 import { formatDateTime, isYesterday, todayKey } from "@/utils/date";
-import { getStorage, removeLocalFile, removeStorage, setStorage } from "@/utils/storage";
+import { getStorage, removeSavedAudioFile, removeStorage, setStorage } from "@/utils/storage";
 
 const STORAGE_KEY = "little_english_book_progress";
 const DEFAULT_USER_ID = "local_child";
@@ -93,7 +93,7 @@ export function flushLearningState(): boolean {
     if (!obsoleteRecordFiles.size) return;
     const kept = new Set(state.repeatRecords.map(record => record.audioUrl));
     for (const path of obsoleteRecordFiles) {
-      if (!kept.has(path)) removeLocalFile(path);
+      if (!kept.has(path)) removeSavedAudioFile(path);
     }
     obsoleteRecordFiles.clear();
   });
@@ -179,8 +179,9 @@ export function saveRepeatRecord(record: Omit<RepeatRecord, "userId" | "createdA
   const kept = nextRecords.slice(0, MAX_REPEAT_RECORDS);
   const dropped = nextRecords.slice(MAX_REPEAT_RECORDS);
   state.repeatRecords = kept;
-  for (const record of dropped) obsoleteRecordFiles.add(record.audioUrl);
-  saveLearningState(state);
+  for (const droppedRecord of dropped) obsoleteRecordFiles.add(droppedRecord.audioUrl);
+  cachedState = state;
+  flushLearningState();
 
   return nextRecord;
 }
@@ -217,8 +218,9 @@ export function mergeRepeatRecords(records: RepeatRecord[], repairExisting = fal
   const dropped = sorted.slice(MAX_REPEAT_RECORDS);
   state.repeatRecords = kept;
   for (const url of replacedAudioUrls) obsoleteRecordFiles.add(url);
-  for (const record of dropped) obsoleteRecordFiles.add(record.audioUrl);
-  saveLearningState(state);
+  for (const droppedRecord of dropped) obsoleteRecordFiles.add(droppedRecord.audioUrl);
+  cachedState = state;
+  flushLearningState();
 
   const savedKeys = new Set(state.repeatRecords.map(repeatRecordKey));
   const added = incoming.filter((record) => savedKeys.has(repeatRecordKey(record))).length;
@@ -312,7 +314,7 @@ export function clearLearningData(): boolean {
   const previous = getLearningState();
   if (!removeStorage(STORAGE_KEY)) return false;
   for (const record of previous.repeatRecords) obsoleteRecordFiles.add(record.audioUrl);
-  for (const path of obsoleteRecordFiles) removeLocalFile(path);
+  for (const path of obsoleteRecordFiles) removeSavedAudioFile(path);
   obsoleteRecordFiles.clear();
   cachedState = null;
   if (saveTimer) {

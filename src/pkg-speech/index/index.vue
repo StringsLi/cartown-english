@@ -39,12 +39,14 @@
     <view class="speech-section"><view class="section-head"><text class="section-title">{{ state.language === 'zh' ? '中文' : '英文' }}演说小书架</text><text>10 篇原创</text></view><button v-for="item in library" :key="item.id" role="button" class="lesson-row" :class="{'lesson-row--current':lesson.id === item.id}" :disabled="busy" :aria-pressed="lesson.id === item.id" @tap="choose(item.id)"><text class="lesson-day">{{ String(item.day).padStart(2,'0') }}</text><view><text>{{ item.title }}</text><text>{{ item.skill }}{{ dayStatus.recorded.includes(item.id) ? ' · 今天录过' : dayStatus.heard.includes(item.id) ? ' · 今天听过' : '' }}</text></view><text>›</text></button></view>
     <button role="button" class="archive-link" :disabled="busy" @tap="openRecordings">孩子的录音小册 · 回听与备份 ›</button>
     <text class="privacy-note">每天推荐一篇，10 天后可循环巩固。中英文和其他跟读共用最近 30 条本机录音，请及时导出珍藏。录音不会自动上传。</text>
+    <PrivacySheet />
   </view>
 </template>
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { onLoad, onShow, onHide, onUnload } from '@dcloudio/uni-app';
 import PageTopbar from '@/components/PageTopbar.vue';
+import PrivacySheet from '@/components/PrivacySheet.vue';
 import StorageFeedback from '@/components/StorageFeedback.vue';
 import { navigate } from '@/services/navigationService';
 import { recordPlaybackState, stopRecordPlayback } from '@/services/recordService';

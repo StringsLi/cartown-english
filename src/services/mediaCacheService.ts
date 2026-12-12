@@ -58,12 +58,20 @@ declare const wx: {
 const CACHE_VERSION = "explorer-media-2026-07-29-v3";
 const CACHE_STORAGE_KEY = "cartown_media_cache_index";
 const MAX_CACHE_BYTES = 80 * 1024 * 1024;
-const MAX_CONCURRENT_DOWNLOADS = 6;
+export const MAX_CONCURRENT_DOWNLOADS = 4;
 const inFlight = new Map<string, Promise<string>>();
-const downloadQueue: Array<() => void> = [];
-let activeDownloads = 0;
 let cacheIndex: CacheIndex | null = null;
 let cacheGeneration = 0;
+let activeDownloads = 0;
+const downloadWaiters: Array<() => void> = [];
+
+function releaseDownloadSlot(): void {
+  activeDownloads = Math.max(0, activeDownloads - 1);
+  while (activeDownloads < MAX_CONCURRENT_DOWNLOADS && downloadWaiters.length > 0) {
+    const next = downloadWaiters.shift();
+    if (next) next();
+  }
+}
 
 export async function resolveCachedMedia(source: string, kind: MediaKind): Promise<string> {
   const asset = highResolutionAsset(source);
@@ -119,6 +127,14 @@ export function clearMediaCache(): void {
   persistIndex();
 }
 
+export function trimMediaCache(retainRatio = 0.5): void {
+  if (typeof wx === "undefined") return;
+  const ratio = Math.max(0, Math.min(1, retainRatio));
+  const index = getCacheIndex();
+  const totalBytes = Object.values(index.entries).reduce((sum, entry) => sum + entry.size, 0);
+  evictOldestFiles(Math.floor(totalBytes * ratio));
+}
+
 async function downloadAndCache(asset: string, kind: MediaKind): Promise<string> {
   const generation = cacheGeneration;
   const downloadUrl = await resolveNetworkUrl(asset);
@@ -170,21 +186,19 @@ async function resolveNetworkUrl(asset: string): Promise<string> {
 
 function downloadFile(url: string): Promise<string> {
   return new Promise((resolve, reject) => {
-    const start = () => {
+    const startDownload = () => {
       activeDownloads += 1;
-      let finished = false;
-      const release = () => {
-        if (finished) return;
-        finished = true;
-        activeDownloads = Math.max(0, activeDownloads - 1);
-        const next = downloadQueue.shift();
-        if (next) next();
+      let settled = false;
+      const finishSlot = () => {
+        if (settled) return;
+        settled = true;
+        releaseDownloadSlot();
       };
       try {
         wx.downloadFile({
           url,
           success(result) {
-            release();
+            finishSlot();
             if (result.statusCode >= 200 && result.statusCode < 300 && result.tempFilePath) {
               resolve(result.tempFilePath);
             } else {
@@ -192,17 +206,21 @@ function downloadFile(url: string): Promise<string> {
             }
           },
           fail(error) {
-            release();
+            finishSlot();
             reject(error);
           }
         });
       } catch (error) {
-        release();
+        finishSlot();
         reject(error);
       }
     };
-    if (activeDownloads < MAX_CONCURRENT_DOWNLOADS) start();
-    else downloadQueue.push(start);
+
+    if (activeDownloads < MAX_CONCURRENT_DOWNLOADS) {
+      startDownload();
+    } else {
+      downloadWaiters.push(startDownload);
+    }
   });
 }
 
@@ -236,6 +254,7 @@ function getCacheIndex(): CacheIndex {
     stored = uni.getStorageSync(CACHE_STORAGE_KEY) as CacheIndex | undefined;
   } catch (error) {
     console.warn("Unable to read media cache index.", error);
+    stored = undefined;
   }
   if (stored?.version === CACHE_VERSION && stored.entries) {
     cacheIndex = stored;

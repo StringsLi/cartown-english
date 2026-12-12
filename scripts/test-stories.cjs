@@ -23,7 +23,8 @@ function loadSource(file, imports = {}, expose = []) {
   if (expose.length) source += "\nmodule.exports = {" + expose.join(", ") + "};";
   const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
   vm.runInNewContext(js, {
-    module, exports: module.exports, uni, require: id => imports[id] ?? require(id),
+    module, exports: module.exports, uni,
+    require: id => imports[id] ?? (id.endsWith(".vue") ? {} : id === "@/composables/usePageShare" ? { usePageShare() {} } : require(id)),
     Error, console, setInterval, clearInterval
   });
   return module.exports;
