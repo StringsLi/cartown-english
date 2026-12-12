@@ -4,14 +4,16 @@
     <text class="welcome-subtitle">听一小段，唱一小段，快乐就是进步。</text>
     <view class="content-tabs"><button role="button" class="content-tabs__tab" @tap="openTopics">主题小世界</button><button role="button" class="content-tabs__tab content-tabs__tab--active" aria-current="page">儿歌电台</button><button role="button" class="content-tabs__tab" @tap="openParent">亲子任务</button></view>
     <AudioFeedback />
-    <button role="button" class="stop-button" style="margin-top: 24rpx; background: #e5ecdF; color: #45674d" @tap="navigate({ url: '/pkg-family/listen/index' })">☾ 打开故事陪听室 · 排队播放与定时停止 ›</button>
+    <button role="button" class="stop-button listen-room-entry" @tap="navigate({ url: '/pkg-family/listen/index' })">☾ 打开故事陪听室 · 排队播放与定时停止 ›</button>
     <view id="chants-panel">
       <view class="section-head"><text class="section-title">小小儿歌电台</text><text class="section-caption">{{ playgroundTopics.length }} 首原创跟读儿歌</text></view>
       <text class="section-intro">听着轻柔的旋律，和孩子一起念、一起动。</text>
+      <view class="chants-grid">
       <view v-for="topic in playgroundTopics" :key="`chant-${topic.id}`" class="chant-card" :style="{ backgroundColor: topic.tint }">
         <view class="chant-card__heading"><image class="chant-card__art" :src="chantArt(topic)" mode="aspectFit" /><view><text class="chant-card__title">{{ topic.chantTitle }}</text><text class="chant-card__tag">{{ topic.english }} · 节奏跟读</text></view><button role="button" class="round-play" :aria-label="`播放${topic.chantTitle}`" @tap="playChant(topic.chantAudio, topic.chantTitle)">▶</button></view>
         <text v-for="line in topic.chantLyrics" :key="line" class="chant-card__lyric">{{ line }}</text>
         <ReadAlongLink :source-key="'chant-' + topic.id" :title="topic.chantTitle" :text="topic.chantLyrics.join(' ')" :audio="topic.chantAudio" :return-url="'/pkg-music/index/index'"  /><button role="button" class="chant-card__link" @tap="openTopic(topic.id)">去认识这首歌的小伙伴 ›</button>
+      </view>
       </view>
       <button role="button" class="stop-button" @tap="stopAudio">■ 停止播放</button>
     </view>
@@ -44,9 +46,9 @@ function openParent() { navigate({ url: "/pkg-learning/playground/index?tab=pare
 .welcome-subtitle { display: block; margin-top: 14rpx; font-size: 24rpx; color: $color-muted; }
 .star-pocket { display: flex; align-items: center; gap: 10rpx; padding: 16rpx 20rpx; border-radius: 24rpx; background: #f5e9cc; font-size: 25rpx; font-weight: 800; color: #967332; }
 .star-pocket text:first-child { color: #bf8e3a; }
-.content-tabs { position: sticky; top: 0; z-index: 10; display: flex; gap: 6rpx; padding: 8rpx; margin-top: 28rpx; background: #eee9e0; border-radius: 24rpx; }
-.content-tabs__tab { display: flex; align-items: center; justify-content: center; flex: 1; min-height: 44px; border-radius: 18rpx; font-size: 23rpx; font-weight: 800; color: #8a8379; }
-.content-tabs__tab--active { color: $color-primary-dark; background: #fffdf9; box-shadow: 0 4rpx 10rpx #63513b0a; }
+.content-tabs { position: sticky; top: 0; z-index: 10; display: flex; gap: 6rpx; padding: 8rpx; margin-top: 28rpx; background: $color-bg-subtle; border-radius: $radius-button; }
+.content-tabs__tab { display: flex; align-items: center; justify-content: center; flex: 1; min-height: $touch-min; border-radius: $radius-small; font-size: 23rpx; font-weight: 800; color: $color-ink-secondary; }
+.content-tabs__tab--active { color: $color-brand-strong; background: $color-bg-surface; box-shadow: $shadow-soft; }
 .section-caption { font-size: 19rpx; color: #948779; }
 .section-intro { display: block; margin: 10rpx 0 20rpx; font-size: 22rpx; color: $color-muted; line-height: 1.6; }
 .chant-card { padding: 24rpx; border-radius: 28rpx; margin-bottom: 18rpx; }
@@ -62,4 +64,26 @@ function openParent() { navigate({ url: "/pkg-learning/playground/index?tab=pare
 .gentle-note { display: flex; align-items: center; justify-content: center; gap: 12rpx; margin: 34rpx 0 14rpx; font-size: 21rpx; color: #97836e; }
 .gentle-note text:first-child { font-size: 30rpx; }
 .privacy-note { display: block; text-align: center; font-size: 17rpx; color: #a09a91; line-height: 1.6; }
+.listen-room-entry {
+  margin-top: 24rpx;
+  background: $color-brand-soft;
+  color: $color-brand-strong;
+  border-radius: $radius-button;
+}
+
+.chants-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18rpx;
+}
+
+.chants-grid .chant-card {
+  margin-bottom: 0;
+}
+
+@media (min-width: 680px) {
+  .chants-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 </style>

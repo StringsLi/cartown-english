@@ -1,7 +1,8 @@
 <template>
   <view class="page car-page">
     <PageTopbar section="听颜色 · 找小车" fallback="/pages/vehicles/index" />
-    <AudioFeedback /><ReadAlongLink :source-key="'car-colors-' + target.id" :title="'颜色汽车'" :text="target.task" :audio="phraseAudioPath(target.task)" :return-url="'/pkg-cars/car-colors/index'"  />
+    <StorageFeedback />
+    <AudioFeedback />
     <view class="car-hero soft-card">
       <text class="section-kicker">Color Cars</text>
       <text class="page-title">颜色汽车</text>
@@ -11,6 +12,7 @@
     <view class="quiz-card soft-card">
       <text class="quiz-card__title">Listen and tap!</text>
       <BigButton :label="promptHeard ? '再听一次' : '先听英文提示'" @tap="askAgain" />
+      <ReadAlongLink class="quiz-read-along" :source-key="'car-colors-' + target.id" :title="'颜色汽车'" :text="target.task" :audio="phraseAudioPath(target.task)" :return-url="'/pkg-cars/car-colors/index'" />
     </view>
 
     <text v-if="!answered" class="prompt-hint" role="status" aria-live="polite">{{ promptHint }}</text>
@@ -32,6 +34,7 @@
 import ReadAlongLink from "@/components/ReadAlongLink.vue";
 import AudioFeedback from "@/components/AudioFeedback.vue";
 import PageTopbar from "@/components/PageTopbar.vue";
+import StorageFeedback from "@/components/StorageFeedback.vue";
 import { shuffleChoices } from "@/utils/practice";
 import { computed, ref } from "vue";
 import BigButton from "@/components/BigButton.vue";
@@ -83,10 +86,11 @@ function nextRound() {
 </script>
 
 <style scoped lang="scss">
-.round-next { margin-top:24rpx; }
-.prompt-hint { display:block; margin-top:18rpx; font-size:24rpx; line-height:1.7; color:$color-muted; text-align:center; }
-.choice-card--correct { outline:3rpx solid #628a68; background:#edf4e9; }
-.answer-mark { display:block; margin-top:10rpx; color:#477254; font-size:24rpx; font-weight:800; }
+.round-next { margin-top: 24rpx; }
+.quiz-read-along { margin-top: 16rpx; }
+.prompt-hint { display: block; margin-top: 18rpx; font-size: 24rpx; line-height: 1.7; color: $color-ink-secondary; text-align: center; }
+.choice-card--correct { outline: 3rpx solid $color-success; background: $color-success-soft; }
+.answer-mark { display: block; margin-top: 10rpx; color: $color-success; font-size: 24rpx; font-weight: 800; }
 .car-page {
   padding-bottom: calc(56rpx + env(safe-area-inset-bottom));
 }
@@ -98,8 +102,8 @@ function nextRound() {
 
 .car-hero {
   background:
-    radial-gradient(circle at 92% 20%, rgba(223, 166, 45, 0.16), transparent 34%),
-    linear-gradient(135deg, #fffdf9 0%, #edf2e9 58%, #f7edda 100%);
+    radial-gradient(circle at 92% 20%, rgba(200, 138, 36, 0.16), transparent 34%),
+    linear-gradient(135deg, $color-bg-surface 0%, $color-brand-soft 58%, $color-reward-soft 100%);
 }
 
 .quiz-card {
@@ -112,7 +116,7 @@ function nextRound() {
   margin-bottom: 24rpx;
   font-size: 42rpx;
   font-weight: 900;
-  color: $color-primary-dark;
+  color: $color-ink;
 }
 
 .choice-grid {
@@ -134,7 +138,7 @@ function nextRound() {
   aspect-ratio: 1 / 1;
   overflow: hidden;
   border-radius: $radius-small;
-  background: #eef2f3;
+  background: $color-bg-subtle;
 }
 
 .choice-card__word,
@@ -146,14 +150,14 @@ function nextRound() {
   margin-top: 8rpx;
   font-size: 30rpx;
   font-weight: 900;
-  color: $color-primary-dark;
+  color: $color-ink;
 }
 
 .choice-card__zh {
   margin-top: 6rpx;
   font-size: 23rpx;
-  color: $color-muted;
+  color: $color-ink-secondary;
 }
-.choice-grid .choice-card[disabled] { background:#fffdf8; color:$color-primary-dark; }
-.choice-grid .choice-card--correct[disabled] { background:#edf4e9; }
+.choice-grid .choice-card[disabled] { background: $color-bg-surface; color: $color-ink; }
+.choice-grid .choice-card--correct[disabled] { background: $color-success-soft; }
 </style>

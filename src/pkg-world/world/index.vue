@@ -1,6 +1,7 @@
 <template>
   <view class="page world-page ">
     <PageTopbar section="世界探索" fallback="/pages/vehicles/index" />
+    <StorageFeedback />
     <AudioFeedback />
     <view class="world-head">
       <view>
@@ -35,6 +36,7 @@
           :key="filter.id"
           class="region-tab"
           :class="{ 'region-tab--active': activeGroup === filter.id }"
+          :aria-pressed="activeGroup === filter.id"
           @tap="activeGroup = filter.id"
         >
           {{ filter.label }}
@@ -52,6 +54,7 @@
         <button role="button"
           class="country-view-toggle__button"
           :class="{ 'country-view-toggle__button--active': countryView === 'flag' }"
+          :aria-pressed="countryView === 'flag'"
           @tap="switchCountryView('flag')"
         >
           国旗
@@ -59,6 +62,7 @@
         <button role="button"
           class="country-view-toggle__button"
           :class="{ 'country-view-toggle__button--active': countryView === 'map' }"
+          :aria-pressed="countryView === 'map'"
           @tap="switchCountryView('map')"
         >
           地图
@@ -105,6 +109,7 @@
 import ReadAlongLink from "@/components/ReadAlongLink.vue";
 import AudioFeedback from "@/components/AudioFeedback.vue";
 import PageTopbar from "@/components/PageTopbar.vue";
+import StorageFeedback from "@/components/StorageFeedback.vue";
 import { onShow } from "@dcloudio/uni-app";
 import { getCountryProgress, recordCountryListening } from "@/services/worldProgressService";
 import { computed, ref } from "vue";
@@ -234,9 +239,9 @@ function dailyCountrySelection(countries: TopicWord[], dateKey: string, count: n
   align-items: center;
   min-width: 96rpx;
   padding: 13rpx 12rpx;
-  border-radius: 8rpx;
-  color: #31566a;
-  background: #e4f1f4;
+  border-radius: $radius-small;
+  color: $theme-world-fg;
+  background: $theme-world-bg;
 }
 
 .world-progress__value {
@@ -254,9 +259,9 @@ function dailyCountrySelection(countries: TopicWord[], dateKey: string, count: n
   flex-direction: column;
   overflow: hidden;
   border: 1rpx solid rgba(20, 63, 81, 0.18);
-  border-radius: 8rpx;
+  border-radius: $radius-card;
   background: #143f51;
-  box-shadow: 0 12rpx 26rpx rgba(27, 57, 70, 0.12);
+  box-shadow: $shadow-soft;
 }
 
 .world-hero__image {
@@ -304,14 +309,14 @@ function dailyCountrySelection(countries: TopicWord[], dateKey: string, count: n
 
 .world-hero__audio {
   flex: 0 0 auto;
-  min-height: 50rpx;
-  padding: 0 20rpx;
+  min-height: $touch-min;
+  padding: 0 22rpx;
   border: 1rpx solid rgba(255, 255, 255, 0.42);
-  border-radius: 25rpx;
-  font-size: 19rpx;
+  border-radius: $radius-pill;
+  font-size: 20rpx;
   font-weight: 900;
-  color: #143f51;
-  background: #f4cc62;
+  color: $theme-world-fg;
+  background: $color-reward;
 }
 
 .region-scroll {
@@ -330,14 +335,14 @@ function dailyCountrySelection(countries: TopicWord[], dateKey: string, count: n
   display: inline-flex;
   align-items: center;
   gap: 8rpx;
-  min-height: 58rpx;
-  padding: 0 19rpx;
-  border: 1rpx solid #d6d1c8;
-  border-radius: 29rpx;
+  min-height: $touch-min;
+  padding: 0 22rpx;
+  border: 1rpx solid $color-line;
+  border-radius: $radius-pill;
   font-size: 21rpx;
   font-weight: 800;
-  color: #5f696d;
-  background: #fffdf9;
+  color: $color-ink-secondary;
+  background: $color-bg-surface;
 }
 
 .region-tab--active {
@@ -378,15 +383,15 @@ function dailyCountrySelection(countries: TopicWord[], dateKey: string, count: n
 }
 
 .country-view-toggle__button {
-  min-width: 82rpx;
-  min-height: 50rpx;
-  padding: 0 15rpx;
+  min-width: $touch-min;
+  min-height: $touch-min;
+  padding: 0 20rpx;
   border: 0;
-  border-radius: 25rpx;
-  font-size: 19rpx;
+  border-radius: $radius-pill;
+  font-size: 20rpx;
   font-weight: 900;
-  color: #637377;
-  line-height: 50rpx;
+  color: $color-ink-secondary;
+  line-height: $touch-min;
   background: transparent;
 }
 
@@ -420,7 +425,7 @@ function dailyCountrySelection(countries: TopicWord[], dateKey: string, count: n
 }
 
 .country-card--learned {
-  background: rgba(224, 243, 235, 0.55);
+  background: $color-success-soft;
 }
 
 .country-card__done {
@@ -521,6 +526,12 @@ function dailyCountrySelection(countries: TopicWord[], dateKey: string, count: n
   font-size: 20rpx;
   color: #6d787d;
   line-height: 1.42;
+}
+
+@media (min-width: 680px) {
+  .country-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (min-width: 900px) {

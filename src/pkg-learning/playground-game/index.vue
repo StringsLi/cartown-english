@@ -1,6 +1,7 @@
 <template>
   <view class="page playground-game-page">
     <view class="topbar"><button role="button" class="back-link" @tap="goTopics">‹ 乐园地图</button><text class="topbar__tag">{{ topic.english }} · {{ topic.items.length }} 个小伙伴</text></view>
+    <StorageFeedback />
     <view class="game-heading"><text class="section-kicker">LET'S PLAY TOGETHER</text><text class="page-title">{{ reviewOnly ? '老朋友，再见面' : topic.title }}</text><text class="page-subtitle">{{ mode === 'learn' ? '点点图片，听听它的英语名字。' : '听一听，找到正确的图片。' }}</text></view>
     <AudioFeedback /><view v-if="reviewOnly" class="review-note">先听一遍，再找图片。想听几遍都可以。</view>
     <view v-else class="mode-tabs"><button role="button" :class="{ 'mode-tabs__active': mode === 'learn' }" @tap="switchMode('learn')">① 点图听词</button><button role="button" :class="{ 'mode-tabs__active': mode === 'quiz' }" @tap="switchMode('quiz')">② 听音找图</button></view>
@@ -52,6 +53,7 @@ import { computed, ref } from "vue";
 import { onHide, onLoad, onShow, onUnload } from "@dcloudio/uni-app";
 import BigButton from "@/components/BigButton.vue";
 import AudioFeedback from "@/components/AudioFeedback.vue";
+import StorageFeedback from "@/components/StorageFeedback.vue";
 import { getPlaygroundTopic, getSuggestedPlaygroundTopic, playgroundTopics, type PlaygroundItem } from "@/mock/playground";
 import { getAudioVolume, playAudio, stopAudio } from "@/services/audioService";
 import { completePlaygroundTopic, getCartownProgress, recordPlaygroundWord } from "@/services/cartownProgressService";
@@ -181,13 +183,13 @@ function goNextTopic() { stopAudio(); navigate({ url: `/pkg-learning/playground-
 .review-note { padding: 20rpx 24rpx; margin: 20rpx 0; border-radius: 22rpx; background: #eaf1e2; color: #748267; font-size: 24rpx; line-height: 1.6; }
 .playground-game-page { padding-bottom: calc(50rpx + env(safe-area-inset-bottom)); }
 .topbar { display: flex; align-items: center; justify-content: space-between; margin: 8rpx 0 32rpx; }
-.back-link { font-size: 23rpx; font-weight: 800; color: #89725d; padding: 12rpx 0; }
+.back-link { display: inline-flex; align-items: center; min-height: $touch-min; font-size: 23rpx; font-weight: 800; color: $color-ink-secondary; padding: 0 12rpx; }
 .topbar__tag { font-size: 19rpx; color: #a3988b; }
 .game-heading .section-kicker { font-size: 18rpx; letter-spacing: 2rpx; }
 .game-heading .page-title { font-size: 42rpx; }
 .game-heading .page-subtitle { font-size: 24rpx; }
-.mode-tabs { display: flex; gap: 8rpx; padding: 8rpx; margin: 26rpx 0; border-radius: 24rpx; background: #eee8de; }
-.mode-tabs button { display: flex; align-items: center; justify-content: center; flex: 1; min-height: 68rpx; font-size: 25rpx; font-weight: 800; border-radius: 18rpx; color: #988b7c; }
+.mode-tabs { display: flex; gap: 8rpx; padding: 8rpx; margin: 26rpx 0; border-radius: $radius-button; background: $color-bg-subtle; }
+.mode-tabs button { display: flex; align-items: center; justify-content: center; flex: 1; min-height: $touch-min; font-size: 25rpx; font-weight: 800; border-radius: $radius-small; color: $color-ink-secondary; }
 .mode-tabs .mode-tabs__active { background: #fffdf9; color: $color-primary-dark; box-shadow: 0 4rpx 12rpx #7461420a; }
 .flashcard { padding: 24rpx; border-radius: 32rpx; text-align: center; }
 .flashcard__top { display: flex; justify-content: space-between; font-size: 20rpx; color: #8c7c6e; }
@@ -195,10 +197,10 @@ function goNextTopic() { stopAudio(); navigate({ url: `/pkg-learning/playground-
 .flashcard__picture image { display: block; width: 100%; height: 250rpx; }
 .flashcard__word { display: block; margin-top: 0; font-size: 58rpx; font-weight: 900; letter-spacing: 1rpx; color: $color-primary-dark; }
 .flashcard__label { display: block; margin-top: 9rpx; font-size: 26rpx; color: #8a7969; }
-.word-play { display: flex; align-items: center; justify-content: center; width: 360rpx; min-height: 75rpx; margin: 24rpx auto 0; border-radius: 24rpx; color: #fff; font-size: 25rpx; font-weight: 800; }
+.word-play { display: flex; align-items: center; justify-content: center; width: 360rpx; min-height: $touch-child; margin: 24rpx auto 0; border-radius: $radius-button; color: #fff; font-size: 25rpx; font-weight: 800; }
 .flashcard__hint { display: block; margin: 16rpx 0 4rpx; font-size: 18rpx; color: #998675; }
 .word-navigation { display: flex; align-items: center; justify-content: space-between; gap: 14rpx; margin: 20rpx 0; }
-.word-navigation button { padding: 16rpx 8rpx; font-size: 23rpx; color: #867363; font-weight: 700; }
+.word-navigation button { min-height: $touch-min; padding: 12rpx 14rpx; font-size: 23rpx; color: $color-ink-secondary; font-weight: 700; }
 .word-navigation button[disabled] { opacity: .3; background: transparent; }
 .word-dots { display: flex; gap: 10rpx; }
 .word-dots view { width: 10rpx; height: 10rpx; border-radius: 50%; background: #dcd4c9; }
@@ -216,7 +218,7 @@ function goNextTopic() { stopAudio(); navigate({ url: `/pkg-learning/playground-
 .question-progress .question-progress__current { background: #ead2a2; }
 .question-progress .question-progress__done { background: #9bb68c; }
 .question-card__prompt { display: block; min-height: 58rpx; font-size: 34rpx; font-weight: 900; line-height: 1.35; color: $color-primary-dark; }
-.listen-button { display: flex; align-items: center; gap: 14rpx; width: 100%; padding: 18rpx; margin-top: 18rpx; border-radius: 22rpx; background: #eaf0f2; font-size: 25rpx; font-weight: 800; color: #4e7580; }
+.listen-button { display: flex; align-items: center; gap: 14rpx; width: 100%; min-height: $touch-child; padding: 18rpx; margin-top: 18rpx; border-radius: $radius-button; background: #eaf0f2; font-size: 25rpx; font-weight: 800; color: #4e7580; }
 .listen-button__icon { display: flex; align-items: center; justify-content: center; width: 50rpx; height: 50rpx; border-radius: 50%; color: #fff; background: #7598a3; font-size: 19rpx; }
 .listen-button__again { margin-left: auto; font-size: 17rpx; color: #8c9a9d; font-weight: 400; }
 .choice-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12rpx; margin-top: 24rpx; }
@@ -241,18 +243,18 @@ function goNextTopic() { stopAudio(); navigate({ url: `/pkg-learning/playground-
 .replay-button { width: 100%; padding: 26rpx; font-size: 23rpx; color: #958572; }
 .section-caption { font-size: 19rpx; color: #a09589; }
 .story-card { padding: 26rpx; margin-top: 16rpx; border-radius: 28rpx; border: 1rpx solid #eae3d8; background: #fffdf9; }
-.media-heading { display: grid; grid-template-columns: 60rpx 1fr 64rpx; gap: 12rpx; align-items: center; margin-bottom: 20rpx; }
+.media-heading { display: grid; grid-template-columns: 60rpx 1fr $touch-min; gap: 12rpx; align-items: center; margin-bottom: 20rpx; }
 .media-heading__icon { display: flex; align-items: center; justify-content: center; width: 58rpx; height: 58rpx; border-radius: 18rpx; background: #f2e8d6; color: #ac8c5c; font-size: 30rpx; }
 .media-heading__kicker,.media-heading__title { display: block; }
 .media-heading__kicker { font-size: 16rpx; color: #a29789; }
 .media-heading__title { margin-top: 9rpx; font-size: 27rpx; font-weight: 800; }
-.round-play { display: flex; align-items: center; justify-content: center; width: 64rpx; height: 64rpx; border-radius: 50%; background: #f5eee3; color: #a67d55; font-size: 24rpx; }
+.round-play { display: flex; align-items: center; justify-content: center; width: $touch-min; height: $touch-min; border-radius: 50%; background: $color-reward-soft; color: $color-warning-ink; font-size: 24rpx; }
 .story-card__body { display: block; font-size: 25rpx; line-height: 1.75; color: #67707a; }
-.translation-toggle { margin-top: 18rpx; font-size: 19rpx; color: #a09384; text-align: left; }
+.translation-toggle { display: inline-flex; align-items: center; min-height: $touch-min; margin-top: 12rpx; padding: 0 8rpx; font-size: 21rpx; color: $color-ink-secondary; text-align: left; }
 .story-card__translation { display: block; margin-top: 14rpx; font-size: 22rpx; line-height: 1.65; color: #a09384; }
 .chant-card { border-color: transparent; }
 .chant-card .round-play { background: #fffdf9; }
-.stop-button { display: block; width: 100%; padding: 20rpx; margin-top: 12rpx; font-size: 20rpx; color: #a09384; }
+.stop-button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: $touch-min; padding: 16rpx; margin-top: 12rpx; font-size: 21rpx; color: $color-ink-secondary; }
 .parent-card { padding: 24rpx; border-radius: 26rpx; background: #f3eddf; margin-top: 20rpx; }
 .parent-card__kicker,.parent-card__phrase,.parent-card__tip { display: block; }
 .parent-card__kicker { font-size: 18rpx; font-weight: 800; color: #a58b66; }

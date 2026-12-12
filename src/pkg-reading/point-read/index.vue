@@ -177,8 +177,9 @@ function goReader() {
   border-radius: $radius-pill;
   font-size: 23rpx;
   font-weight: 900;
-  color: $color-primary-dark;
-  background: rgba(255, 214, 107, 0.62);
+  font-variant-numeric: tabular-nums;
+  color: $color-warning-ink;
+  background: $color-reward-soft;
 }
 
 .point-scene {
@@ -189,8 +190,8 @@ function goReader() {
   margin-top: 26rpx;
   overflow: hidden;
   background:
-    radial-gradient(circle at 86% 14%, rgba(255, 214, 107, 0.36), transparent 34%),
-    linear-gradient(180deg, #ffffff 0%, #eaf6ff 62%, #fff3e8 100%);
+    radial-gradient(circle at 86% 14%, rgba(200, 138, 36, 0.18), transparent 36%),
+    linear-gradient(180deg, $color-bg-surface 0%, $color-bg-subtle 62%, $theme-book-bg 100%);
 }
 
 .point-scene__image {
@@ -211,7 +212,7 @@ function goReader() {
   width: 112rpx;
   height: 112rpx;
   border-radius: 50%;
-  background: $color-warm;
+  background: $color-reward;
 }
 
 .point-art__card {
@@ -223,8 +224,8 @@ function goReader() {
   padding: 42rpx 34rpx;
   border: 8rpx solid rgba(255, 255, 255, 0.78);
   border-radius: 34rpx 22rpx 22rpx 34rpx;
-  background: linear-gradient(155deg, $color-coral 0%, #ffbd9f 100%);
-  box-shadow: 0 20rpx 38rpx rgba(255, 159, 122, 0.2);
+  background: linear-gradient(155deg, $color-voice 0%, #e4977d 100%);
+  box-shadow: $shadow-soft;
   transform: translateX(-50%) rotate(-4deg);
 }
 
@@ -242,7 +243,7 @@ function goReader() {
   margin-top: 30rpx;
   font-size: 24rpx;
   font-weight: 900;
-  color: rgba(255, 255, 255, 0.88);
+  color: rgba(255, 255, 255, 0.9);
   text-align: center;
 }
 
@@ -253,7 +254,7 @@ function goReader() {
   left: -30rpx;
   height: 180rpx;
   border-radius: 50% 50% 0 0;
-  background: rgba(145, 216, 168, 0.38);
+  background: $color-success-soft;
 }
 
 .point-hotspot {
@@ -262,27 +263,28 @@ function goReader() {
   align-items: center;
   justify-content: center;
   gap: 10rpx;
-  min-height: 64rpx;
-  padding: 0 16rpx;
-  border: 4rpx solid rgba(255, 255, 255, 0.72);
+  min-height: $touch-min;
+  padding: 8rpx 22rpx;
+  border: 2rpx solid $color-line;
   border-radius: $radius-pill;
-  background: rgba(255, 255, 255, 0.86);
-  box-shadow: 0 10rpx 20rpx rgba(47, 58, 74, 0.08);
+  background: rgba(255, 253, 249, 0.94);
+  box-shadow: $shadow-soft;
 }
 
 .point-hotspot--active {
-  background: rgba(255, 214, 107, 0.9);
+  border-color: $color-brand;
+  background: $color-reward-soft;
 }
 
 .point-hotspot__word {
   font-size: 27rpx;
   font-weight: 900;
-  color: $color-primary-dark;
+  color: $color-ink;
 }
 
 .point-hotspot__cn {
   font-size: 23rpx;
-  color: $color-muted;
+  color: $color-ink-secondary;
 }
 
 .word-card,
@@ -297,13 +299,13 @@ function goReader() {
 .word-card__meaning,
 .sentence-card__cn {
   display: block;
-  color: $color-muted;
+  color: $color-ink-secondary;
 }
 
 .word-card__label {
   font-size: 24rpx;
   font-weight: 900;
-  color: $color-coral;
+  color: $color-voice;
 }
 
 .word-card__word {
@@ -311,7 +313,7 @@ function goReader() {
   margin-top: 8rpx;
   font-size: 54rpx;
   font-weight: 900;
-  color: $color-primary-dark;
+  color: $color-ink;
 }
 
 .word-card__phonetic {
@@ -328,7 +330,7 @@ function goReader() {
   display: block;
   font-size: 40rpx;
   font-weight: 900;
-  color: $color-primary-dark;
+  color: $color-ink;
   line-height: 1.24;
 }
 
@@ -347,8 +349,8 @@ function goReader() {
   width: 100%;
   max-width: 820px;
   padding: 18rpx 24rpx calc(18rpx + env(safe-area-inset-bottom));
-  border-top: 1rpx solid rgba(107, 175, 232, 0.16);
-  background: rgba(255, 248, 236, 0.94);
+  border-top: 1rpx solid $color-line;
+  background: rgba(251, 247, 239, 0.96);
   backdrop-filter: blur(14rpx);
   transform: translateX(-50%);
 }

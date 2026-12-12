@@ -4,6 +4,7 @@
       <button role="button" class="repeat-header__back" @tap="goReader">‹ 返回学习页</button>
       <text class="repeat-header__page">跟读练习</text>
     </view>
+    <StorageFeedback />
 
     <view v-if="invalidPractice" class="record-backup soft-card"><text class="record-backup__title">这段跟读还没准备好</text><text class="record-backup__desc">请回到学习页面，重新点“录音跟读”。</text></view>
     <view class="repeat-intro">
@@ -70,6 +71,7 @@ import { onLoad, onShow, onHide, onUnload } from "@dcloudio/uni-app";
 import AudioFeedback from "@/components/AudioFeedback.vue";
 import AudioButton from "@/components/AudioButton.vue";
 import BigButton from "@/components/BigButton.vue";
+import StorageFeedback from "@/components/StorageFeedback.vue";
 import PrivacySheet from "@/components/PrivacySheet.vue";
 import { decodeRouteText, resolveBookId, getBookById, getBookPages, getTodayBook } from "@/services/bookService";
 import { recordPlaybackState, playRecord, startRecord, stopRecord, stopRecordPlayback, cancelPendingRecord, RecordPermissionError, RecordSaveError, saveRecordFile, type SavedRecording } from "@/services/recordService";
@@ -242,7 +244,18 @@ function goBack() {
 .repeat-header__page {
   font-size: 22rpx;
   font-weight: 800;
-  color: $color-primary-dark;
+  color: $color-brand-strong;
+}
+
+.repeat-header__back {
+  display: inline-flex;
+  align-items: center;
+  min-height: $touch-min;
+  padding: 0 22rpx;
+  border: 1rpx solid $color-line;
+  border-radius: $radius-pill;
+  background: $color-bg-surface;
+  box-shadow: $shadow-soft;
 }
 
 .repeat-header__page { color: $color-muted; }
@@ -337,18 +350,19 @@ function goBack() {
   justify-content: center;
   gap: 12rpx;
   min-width: 188rpx;
-  min-height: 86rpx;
+  min-height: $touch-child;
   margin-top: 20rpx;
   padding: 0 26rpx;
-  border: 8rpx solid #f2e3dc;
+  border: 8rpx solid $color-voice-soft;
   border-radius: $radius-pill;
   font-size: 25rpx;
   font-weight: 900;
   color: #fff;
-  background: $color-primary;
+  background: $color-voice;
+  box-shadow: $shadow-button-voice;
 }
 
-.record-button--active { background: #93442e; }
+.record-button--active { background: $color-danger; }
 
 .playback-grid,
 .record-backup__actions {
@@ -362,7 +376,7 @@ function goBack() {
 .record-backup {
   margin-top: 22rpx;
   padding: 26rpx;
-  background: #f7eee8;
+  background: $color-bg-surface;
 }
 
 .record-backup__head {
@@ -410,7 +424,7 @@ function goBack() {
   grid-template-columns: 1fr 1fr;
   gap: 14rpx;
   width: 100%;
-  max-width: 900px;
+  max-width: 820px;
   padding: 18rpx 24rpx calc(18rpx + env(safe-area-inset-bottom));
   border-top: 1rpx solid $color-line;
   background: rgba(251, 247, 239, 0.97);

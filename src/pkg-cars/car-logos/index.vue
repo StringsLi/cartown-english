@@ -1,6 +1,7 @@
 <template>
   <view class="page logos-page">
     <PageTopbar section="图形认知" fallback="/pages/vehicles/index" />
+    <StorageFeedback />
     <AudioFeedback />
     <view class="logos-hero soft-card">
       <view>
@@ -59,6 +60,7 @@
 import ReadAlongLink from "@/components/ReadAlongLink.vue";
 import AudioFeedback from "@/components/AudioFeedback.vue";
 import PageTopbar from "@/components/PageTopbar.vue";
+import StorageFeedback from "@/components/StorageFeedback.vue";
 import { shuffleChoices } from "@/utils/practice";
 import { computed, ref } from "vue";
 import BigButton from "@/components/BigButton.vue";
@@ -137,10 +139,10 @@ function nextRound() { if (!answered.value) return; startQuiz(); }
 </script>
 
 <style scoped lang="scss">
-.round-next { margin-top:24rpx; }
-.prompt-hint { display:block; margin-top:18rpx; font-size:24rpx; line-height:1.7; color:$color-muted; text-align:center; }
-.logo-option--correct { outline:3rpx solid #628a68; background:#edf4e9; }
-.answer-mark { display:block; margin-top:10rpx; color:#477254; font-size:24rpx; font-weight:800; }
+.round-next { margin-top: 24rpx; }
+.prompt-hint { display: block; margin-top: 18rpx; font-size: 24rpx; line-height: 1.7; color: $color-ink-secondary; text-align: center; }
+.logo-option--correct { outline: 3rpx solid $color-success; background: $color-success-soft; }
+.answer-mark { display: block; margin-top: 10rpx; color: $color-success; font-size: 24rpx; font-weight: 800; }
 .logos-page {
   padding-bottom: calc(56rpx + env(safe-area-inset-bottom));
 }
@@ -151,8 +153,8 @@ function nextRound() { if (!answered.value) return; startQuiz(); }
   gap: 24rpx;
   padding: 32rpx;
   background:
-    radial-gradient(circle at 92% 20%, rgba(223, 166, 45, 0.16), transparent 34%),
-    linear-gradient(135deg, #fffdf9 0%, #edf2e9 58%, #f7edda 100%);
+    radial-gradient(circle at 92% 20%, rgba(200, 138, 36, 0.16), transparent 34%),
+    linear-gradient(135deg, $color-bg-surface 0%, $color-brand-soft 58%, $color-reward-soft 100%);
 }
 
 .logos-hero__count {
@@ -162,8 +164,9 @@ function nextRound() { if (!answered.value) return; startQuiz(); }
   border-radius: $radius-pill;
   font-size: 23rpx;
   font-weight: 900;
-  color: $color-primary-dark;
-  background: rgba(255, 214, 107, 0.72);
+  font-variant-numeric: tabular-nums;
+  color: $color-warning-ink;
+  background: $color-reward-soft;
 }
 
 .mode-tabs,
@@ -191,7 +194,7 @@ function nextRound() { if (!answered.value) return; startQuiz(); }
   margin-top: 14rpx;
   font-size: 44rpx;
   font-weight: 900;
-  color: $color-primary-dark;
+  color: $color-ink;
 }
 
 .logo-learn__zh,
@@ -201,7 +204,7 @@ function nextRound() { if (!answered.value) return; startQuiz(); }
   display: block;
   margin-top: 8rpx;
   font-size: 25rpx;
-  color: $color-muted;
+  color: $color-ink-secondary;
 }
 
 .logo-options {
@@ -222,7 +225,7 @@ function nextRound() { if (!answered.value) return; startQuiz(); }
   display: block;
   margin-top: 8rpx;
   overflow: hidden;
-  color: $color-primary-dark;
+  color: $color-ink;
   font-size: 22rpx;
   font-weight: 900;
   text-overflow: ellipsis;
@@ -239,11 +242,11 @@ function nextRound() { if (!answered.value) return; startQuiz(); }
   gap: 14rpx;
 }
 
-@media (min-width: 700px) {
+@media (min-width: 680px) {
   .logo-wall {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
-.logo-options .logo-option[disabled] { background:#fffdf8; color:$color-primary-dark; }
-.logo-options .logo-option--correct[disabled] { background:#edf4e9; }
+.logo-options .logo-option[disabled] { background: $color-bg-surface; color: $color-ink; }
+.logo-options .logo-option--correct[disabled] { background: $color-success-soft; }
 </style>
