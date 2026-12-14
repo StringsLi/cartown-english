@@ -48,7 +48,7 @@
         <text class="coplay-drawer__toggle">{{ coPlayExpanded ? '收起 ↑' : '展开全部 7 项 ↓' }}</text>
       </button>
       <view v-if="!coPlayExpanded" class="coplay-quick-row">
-        <button role="button" class="coplay-pill" @tap="openChants">♫ 儿歌电台</button>
+        <button role="button" class="coplay-pill" @tap="openChants">♫ 节奏儿歌</button>
         <button role="button" class="coplay-pill" @tap="openDestination('/pkg-family/listen/index')">☾ 故事陪听</button>
         <button role="button" class="coplay-pill" @tap="openRecordings">♪ 录音小册{{ recordingCount ? ` (${recordingCount})` : '' }}</button>
       </view>
@@ -57,7 +57,7 @@
         <button role="button" class="tool-row" @tap="openDestination('/pkg-buddy/story-recorder/index')"><text class="tool-row__icon tool-row__icon--voice">●</text><view class="tool-row__copy"><text class="tool-row__title">故事录音机</text><text class="tool-row__note">录下自己的故事 · 整理成文字 · 留在本机</text></view><text class="tool-row__arrow">›</text></button>
         <button role="button" class="tool-row" @tap="openDestination('/pkg-family/listen/index')"><text class="tool-row__icon tool-row__icon--music">☾</text><view class="tool-row__copy"><text class="tool-row__title">故事陪听室</text><text class="tool-row__note">故事儿歌排好队 · 定时停止与续听</text></view><text class="tool-row__arrow">›</text></button>
         <button role="button" class="tool-row" @tap="openDestination('/pkg-family/routines/index')"><text class="tool-row__icon tool-row__icon--family">☀</text><view class="tool-row__copy"><text class="tool-row__title">生活里的英语</text><text class="tool-row__note">刷牙、穿衣、收玩具 · 一句话一个动作</text></view><text class="tool-row__arrow">›</text></button>
-        <button role="button" class="tool-row" @tap="openChants"><text class="tool-row__icon tool-row__icon--music">♫</text><view class="tool-row__copy"><text class="tool-row__title">儿歌电台</text><text class="tool-row__note">听节奏，和孩子一起动一动</text></view><text class="tool-row__arrow">›</text></button>
+        <button role="button" class="tool-row" @tap="openChants"><text class="tool-row__icon tool-row__icon--music">♫</text><view class="tool-row__copy"><text class="tool-row__title">节奏儿歌</text><text class="tool-row__note">听节奏，和孩子一起动一动</text></view><text class="tool-row__arrow">›</text></button>
         <button role="button" class="tool-row" @tap="openFamilyPlay"><text class="tool-row__icon tool-row__icon--family">♡</text><view class="tool-row__copy"><text class="tool-row__title">亲子小任务</text><text class="tool-row__note">一句英语，带进日常生活</text></view><text class="tool-row__arrow">›</text></button>
         <button role="button" class="tool-row tool-row--last" @tap="openRecordings"><text class="tool-row__icon tool-row__icon--voice">♪</text><view class="tool-row__copy"><text class="tool-row__title">声音小纪念</text><text class="tool-row__note">{{ recordingCount ? '本机保存 ' + recordingCount + ' 条录音 · 回听与备份' : '跟读后保存的录音，可以回听和备份' }}</text></view><text class="tool-row__arrow">›</text></button>
       </view>
@@ -376,6 +376,8 @@ function goParent() { navigate({ url: "/pkg-user/parent/index" }, "reLaunch"); }
   align-items: center;
   justify-content: center;
   gap: 9rpx;
+  width: 100%;
+  min-width: 0;
   min-height: $touch-child;
   padding: 10rpx 6rpx;
   border-radius: $radius-small;
@@ -451,6 +453,8 @@ function goParent() { navigate({ url: "/pkg-user/parent/index" }, "reLaunch"); }
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  width: 100%;
+  min-width: 0;
   min-height: $touch-child;
   padding: 20rpx 22rpx 24rpx;
   border: 1rpx solid rgba(255, 255, 255, 0.85);
@@ -532,6 +536,8 @@ function goParent() { navigate({ url: "/pkg-user/parent/index" }, "reLaunch"); }
   display: flex;
   align-items: center;
   gap: 12rpx;
+  width: 100%;
+  min-width: 0;
   min-height: 112rpx;
   padding: 18rpx 16rpx;
   border-radius: $radius-button;
@@ -656,6 +662,8 @@ function goParent() { navigate({ url: "/pkg-user/parent/index" }, "reLaunch"); }
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  min-width: 0;
   min-height: $touch-min;
   padding: 10rpx 8rpx;
   border-radius: $radius-small;

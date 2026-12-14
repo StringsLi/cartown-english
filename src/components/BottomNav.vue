@@ -61,6 +61,8 @@ function go(path: string) {
   align-items: center;
   justify-content: center;
   gap: 5rpx;
+  width: 100%;
+  min-width: 0;
   min-height: $touch-child;
   border-radius: $radius-button;
   color: $color-ink-secondary;

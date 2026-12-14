@@ -19,7 +19,7 @@ const HOME_ROUTE = "pages/index/index";
 
 const pageShareTitles: Record<string, string> = {
   "pkg-speaking/record/index": "跟我读一句，一起练习自然表达",
-  "pkg-music/index/index": "小小儿歌电台，和孩子一起念、一起动",
+  "pkg-music/index/index": "小小节奏儿歌，和孩子一起念、一起动",
   "pkg-space/index/index": "太阳系小旅行，一起认识太阳和八大行星",
   "pkg-space/body/index": "听一听，认识我们的太空邻居",
   "pkg-space/quiz/index": "听英语找行星，一起收集太空印章",

@@ -189,7 +189,7 @@ npm run build:mp-weixin
 ### 乐园插画与页面预览
 
 - 40 张词汇插画、8 张主题场景为本项目原创矢量绘图，PNG 随学习分包提供。矢量源文件位于 `docs/source-assets/playground-vectors`，生成脚本为 `scripts/generate-playground-art.cjs`；安装 `sharp` 后运行 `node scripts/generate-playground-art.cjs` 可重新导出。
-- 页面分成主题地图、儿歌电台和亲子任务，支持探索印章、中文故事提示及停止播放。
+- 页面分成主题地图、节奏儿歌和亲子任务，支持探索印章、中文故事提示及停止播放。
 
 ![乐园地图、点读卡片和找图游戏](docs/ui-audit/playground-expansion/preview.jpg)
 
