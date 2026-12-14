@@ -128,6 +128,8 @@ function handleDisagree() {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  min-width: 0;
   min-height: $touch-child;
   padding: 0 18rpx;
   border-radius: $radius-button;

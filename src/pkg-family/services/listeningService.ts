@@ -142,13 +142,13 @@ export function createListeningPlayer() {
     if (disposed || !listeningTracks.some(track => track.id === id)) return;
     const previous = current()?.id;
     // Editing another entry must not cancel this track or its pending load.
-    if (previous === id) pause("播放列表已更新，点继续播放开始听。");
+    if (previous === id) pause("练习清单已更新，点开始跟听继续。");
     state.value.ids = state.value.ids.includes(id) ? state.value.ids.filter(value => value !== id) : [...state.value.ids, id];
     const index = state.value.ids.indexOf(previous || "");
     state.value.index = index >= 0 ? index : Math.min(state.value.index, Math.max(0, state.value.ids.length - 1));
     if (index < 0) {
       state.value.position = 0; state.value.duration = 0;
-      state.value.note = state.value.ids.length ? "播放列表已更新，点继续播放开始听。" : "列表是空的，加入喜欢的故事或儿歌吧。";
+      state.value.note = state.value.ids.length ? "练习清单已更新，点开始跟听继续。" : "清单是空的，加入想听的英语短文或儿歌吧。";
     }
     save();
   }

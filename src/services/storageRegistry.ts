@@ -20,7 +20,7 @@ export const STORAGE_REGISTRY: readonly StorageKeySpec[] = [
     category: "learning",
     schemaVersion: 1,
     syncable: true,
-    description: "绘本阅读进度、连读打卡、儿童昵称与最近 30 条跟读索引"
+    description: "绘本阅读进度、连续学习记录、儿童昵称与最近 30 条跟读索引"
   },
   {
     key: "cartown_english_progress",
@@ -48,14 +48,14 @@ export const STORAGE_REGISTRY: readonly StorageKeySpec[] = [
     category: "learning",
     schemaVersion: 1,
     syncable: true,
-    description: "生活情景英语 90 天打卡足迹"
+    description: "生活情景英语 90 天练习足迹"
   },
   {
     key: "cartown_listening_queue_v1",
     category: "learning",
     schemaVersion: 1,
     syncable: true,
-    description: "故事陪听室播放队列、定时与续听位置"
+    description: "英文跟听练习清单、练习计时与续听位置"
   },
   {
     key: "cartown_daily_speech_v1",
@@ -76,7 +76,7 @@ export const STORAGE_REGISTRY: readonly StorageKeySpec[] = [
     category: "learning",
     schemaVersion: 1,
     syncable: true,
-    description: "今日探索国家打卡"
+    description: "今日探索国家学习记录"
   },
   {
     key: "cartown_favorite_words_v1",

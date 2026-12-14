@@ -216,6 +216,8 @@ function nextRound() { if (!answered.value) return; startQuiz(); }
 
 .logo-option,
 .logo-wall__item {
+  width: 100%;
+  min-width: 0;
   padding: 18rpx 10rpx;
   text-align: center;
 }

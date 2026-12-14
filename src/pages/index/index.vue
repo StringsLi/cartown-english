@@ -43,19 +43,19 @@
       <button role="button" class="coplay-drawer__head" :aria-expanded="coPlayExpanded" @tap="coPlayExpanded = !coPlayExpanded">
         <view class="coplay-drawer__copy">
           <text class="section-title">亲子陪玩百宝箱</text>
-          <text class="coplay-drawer__note">演说家 · 故事录音 · 陪听室 · 生活英语与声音纪念</text>
+          <text class="coplay-drawer__note">演说家 · 故事录音 · 英文跟听 · 生活英语与声音纪念</text>
         </view>
         <text class="coplay-drawer__toggle">{{ coPlayExpanded ? '收起 ↑' : '展开全部 7 项 ↓' }}</text>
       </button>
       <view v-if="!coPlayExpanded" class="coplay-quick-row">
         <button role="button" class="coplay-pill" @tap="openChants">♫ 节奏儿歌</button>
-        <button role="button" class="coplay-pill" @tap="openDestination('/pkg-family/listen/index')">☾ 故事陪听</button>
+        <button role="button" class="coplay-pill" @tap="openDestination('/pkg-family/listen/index')">📖 英文跟听</button>
         <button role="button" class="coplay-pill" @tap="openRecordings">♪ 录音小册{{ recordingCount ? ` (${recordingCount})` : '' }}</button>
       </view>
       <view v-if="coPlayExpanded" class="family-tools">
         <button role="button" class="tool-row" @tap="openDestination('/pkg-speech/index/index')"><text class="tool-row__icon tool-row__icon--voice">●</text><view class="tool-row__copy"><text class="tool-row__title">小小演说家 · 4–5 岁</text><text class="tool-row__note">每天一分钟 · 中英各 10 篇 · 先听后录</text></view><text class="tool-row__arrow">›</text></button>
         <button role="button" class="tool-row" @tap="openDestination('/pkg-buddy/story-recorder/index')"><text class="tool-row__icon tool-row__icon--voice">●</text><view class="tool-row__copy"><text class="tool-row__title">故事录音机</text><text class="tool-row__note">录下自己的故事 · 整理成文字 · 留在本机</text></view><text class="tool-row__arrow">›</text></button>
-        <button role="button" class="tool-row" @tap="openDestination('/pkg-family/listen/index')"><text class="tool-row__icon tool-row__icon--music">☾</text><view class="tool-row__copy"><text class="tool-row__title">故事陪听室</text><text class="tool-row__note">故事儿歌排好队 · 定时停止与续听</text></view><text class="tool-row__arrow">›</text></button>
+        <button role="button" class="tool-row" @tap="openDestination('/pkg-family/listen/index')"><text class="tool-row__icon tool-row__icon--music">📖</text><view class="tool-row__copy"><text class="tool-row__title">英文跟听练习</text><text class="tool-row__note">对照双语原文 · 连续听读与练习计时</text></view><text class="tool-row__arrow">›</text></button>
         <button role="button" class="tool-row" @tap="openDestination('/pkg-family/routines/index')"><text class="tool-row__icon tool-row__icon--family">☀</text><view class="tool-row__copy"><text class="tool-row__title">生活里的英语</text><text class="tool-row__note">刷牙、穿衣、收玩具 · 一句话一个动作</text></view><text class="tool-row__arrow">›</text></button>
         <button role="button" class="tool-row" @tap="openChants"><text class="tool-row__icon tool-row__icon--music">♫</text><view class="tool-row__copy"><text class="tool-row__title">节奏儿歌</text><text class="tool-row__note">听节奏，和孩子一起动一动</text></view><text class="tool-row__arrow">›</text></button>
         <button role="button" class="tool-row" @tap="openFamilyPlay"><text class="tool-row__icon tool-row__icon--family">♡</text><view class="tool-row__copy"><text class="tool-row__title">亲子小任务</text><text class="tool-row__note">一句英语，带进日常生活</text></view><text class="tool-row__arrow">›</text></button>

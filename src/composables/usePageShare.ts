@@ -51,7 +51,7 @@ const pageShareTitles: Record<string, string> = {
   "pkg-reading/point-read/index": "点一点图片，发现更多英语声音",
   "pkg-reading/repeat/index": "跟我读一句，一起练习自然表达",
   "pkg-reading/game/index": "来玩一个轻松的英语小游戏",
-  "pkg-family/listen/index": "故事陪听室，暖心睡前故事与儿歌陪伴",
+  "pkg-family/listen/index": "英文跟听练习，对照双语原文一起听英语",
   "pkg-family/routines/index": "生活里的英语，刷牙穿衣边玩边说",
   "pkg-speech/index/index": "小小演说家，每天一分钟自信表达",
   "pkg-voice/index/index": "英文演说小书架，先听示范再轻声说",

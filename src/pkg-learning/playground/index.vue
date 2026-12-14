@@ -438,6 +438,8 @@ function openAdventure() { stopAudio(); navigate({ url: "/pkg-adventure/index/in
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  width: 100%;
+  min-width: 0;
   padding: 20rpx 22rpx 24rpx;
   text-align: left;
   border-radius: $radius-card;

@@ -7,7 +7,7 @@
       <view>
         <text class="world-head__kicker">WORLD ROAD TRIP</text>
         <text class="page-title">车车看世界</text>
-        <text class="page-subtitle">国旗和地图一键切换，点一下听英文名字。</text>
+        <text class="page-subtitle">认识五大区域 50 面国旗，点一下听英文名字和短句。</text>
       </view>
       <view class="world-progress">
         <text class="world-progress__value">{{ exploredIds.length }}/50</text>
@@ -19,7 +19,7 @@
       <view class="world-hero__image"><CachedImage :src="heroWorldImage" mode="aspectFill" /></view>
       <view class="world-hero__copy">
         <view>
-          <text class="world-hero__eyebrow">50-COUNTRY MAP</text>
+          <text class="world-hero__eyebrow">50 WORLD FLAGS</text>
           <text class="world-hero__title">Hello, world!</text>
           <text class="world-hero__desc">沿着路线出发，认识五大区域。</text>
         </view>
@@ -50,27 +50,9 @@
         <text class="section-title">{{ activeGroupTitle }}</text>
         <text class="world-count">{{ visibleCountries.length }} 个国家</text>
       </view>
-      <view class="country-view-toggle" aria-label="国家图片显示方式">
-        <button role="button"
-          class="country-view-toggle__button"
-          :class="{ 'country-view-toggle__button--active': countryView === 'flag' }"
-          :aria-pressed="countryView === 'flag'"
-          @tap="switchCountryView('flag')"
-        >
-          国旗
-        </button>
-        <button role="button"
-          class="country-view-toggle__button"
-          :class="{ 'country-view-toggle__button--active': countryView === 'map' }"
-          :aria-pressed="countryView === 'map'"
-          @tap="switchCountryView('map')"
-        >
-          地图
-        </button>
-      </view>
     </view>
 
-    <view class="country-reading soft-card"><CachedImage class="country-reading__image" :src="countryImage(selectedCountry)" :alt="selectedCountry.word === 'China' && countryView === 'map' ? '中国地图，含台湾省轮廓' : selectedCountry.word" mode="aspectFit" /><text class="country-reading__title">{{ selectedCountry.word }}</text><text class="country-reading__sentence">{{ selectedCountry.sentence }}</text><text v-if="selectedCountry.word === 'China' && countryView === 'map'" class="country-reading__hint">中国 · 含台湾省轮廓</text><ReadAlongLink :source-key="'country-' + selectedCountry.id" :title="'世界探索 · ' + selectedCountry.word" :text="selectedCountry.word + '. ' + selectedCountry.sentence" :audio="phraseAudioPath(selectedCountry.word + '. ' + selectedCountry.sentence)" :return-url="'/pkg-world/world/index'" :listen="true" @played="confirmCountryReading" /></view>
+    <view class="country-reading soft-card"><CachedImage class="country-reading__image" :src="countryImage(selectedCountry)" :alt="selectedCountry.word" mode="aspectFit" /><text class="country-reading__title">{{ selectedCountry.word }}</text><text class="country-reading__sentence">{{ selectedCountry.sentence }}</text><ReadAlongLink :source-key="'country-' + selectedCountry.id" :title="'世界探索 · ' + selectedCountry.word" :text="selectedCountry.word + '. ' + selectedCountry.sentence" :audio="phraseAudioPath(selectedCountry.word + '. ' + selectedCountry.sentence)" :return-url="'/pkg-world/world/index'" :listen="true" @played="confirmCountryReading" /></view>
     <view class="country-grid">
       <button role="button"
         v-for="item in visibleCountries"
@@ -81,8 +63,7 @@
       >
         <view v-if="isCountryLearned(item)" class="country-card__done">✓</view>
         <CachedImage
-          class="country-card__visual"
-          :class="`country-card__visual--${countryView}`"
+          class="country-card__visual country-card__visual--flag"
           :src="countryImage(item)"
           mode="aspectFit"
         />
@@ -97,7 +78,7 @@
       <text class="world-tip__star">★</text>
       <view>
         <text class="world-tip__title">探索小目标</text>
-        <text class="world-tip__desc">每次认识 3 个国家就很好，国旗和地图可以换着看。</text>
+        <text class="world-tip__desc">每次认识 3 个国家的国旗和英文名字就很好。</text>
       </view>
     </view>
 
@@ -121,11 +102,9 @@ import { speakEnglish } from "@/services/audioService";
 import type { TopicWord } from "@/types/topic";
 import { usePageShare } from "@/composables/usePageShare";
 import { todayKey } from "@/utils/date";
-import { getStorage, setStorage } from "@/utils/storage";
 
 usePageShare();
 
-const COUNTRY_VIEW_STORAGE_KEY = "cartown_country_view";
 const heroWorldImage = "/pkg-world/static/ui/world-road-trip.jpg";
 const allCountries = worldGroups.flatMap((group) => group.words);
 const selectedCountry = ref(allCountries.find(item => item.word === "China") || allCountries[0]);
@@ -137,9 +116,6 @@ const exploredIds = ref(progress.explored);
 const todayIds = ref(progress.today);
 const currentDate = ref(todayKey());
 onShow(() => { currentDate.value = todayKey(); const value = getCountryProgress(validIds); exploredIds.value = value.explored; todayIds.value = value.today; });
-type CountryView = "flag" | "map";
-const savedCountryView = getStorage<string>(COUNTRY_VIEW_STORAGE_KEY);
-const countryView = ref<CountryView>(savedCountryView === "map" ? "map" : "flag");
 
 const dailyCountries = computed(() => dailyCountrySelection(allCountries, currentDate.value, DAILY_COUNTRY_COUNT));
 const dailyDone = computed(() => dailyCountries.value.filter(country => todayIds.value.includes(country.id)).length);
@@ -167,15 +143,8 @@ function playHeroSentence() {
   speakEnglish("Hello, world!");
 }
 
-function switchCountryView(view: CountryView) {
-  countryView.value = view;
-  setStorage(COUNTRY_VIEW_STORAGE_KEY, view);
-}
-
 function countryImage(item: TopicWord): string {
-  return countryView.value === "map"
-    ? item.mapImage || item.image
-    : item.flagImage || item.image;
+  return item.flagImage || item.image;
 }
 
 function playCountry(item: TopicWord) {

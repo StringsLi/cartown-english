@@ -158,6 +158,8 @@ function handleCancel() {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  min-width: 0;
   min-height: $touch-child;
   border-radius: $radius-button;
   border: 1rpx solid $color-line;
