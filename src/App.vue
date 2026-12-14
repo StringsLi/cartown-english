@@ -9,8 +9,7 @@ import { flushCartownProgress } from "@/services/cartownProgressService";
 import { preloadCachedMedia, trimMediaCache } from "@/services/mediaCacheService";
 import { initPrivacyAuthorizationListener } from "@/services/privacyService";
 import { logError, logInfo, logWarn } from "@/services/loggerService";
-import { getBookById, getTodayBook } from "@/services/bookService";
-import { mapIcon, vehicleIcon } from "@/mock/topicAssets";
+import { mapIcon } from "@/mock/topicAssets";
 import { highResolutionAsset } from "@/services/assetService";
 
 interface WeChatAppHooks {
@@ -64,16 +63,15 @@ onLaunch(() => {
   configureAudioPlayback();
   registerWeChatRuntimeGuards();
 
-  const explorerBook = getBookById("book_red_car_001") ?? getTodayBook();
   const criticalImages = [
-    explorerBook.cover,
-    vehicleIcon("fire-truck"),
     mapIcon("world"),
     highResolutionAsset("/static/cartown-logos/toyota.webp")
   ];
-  void preloadCachedMedia(
-    criticalImages.filter(Boolean).map((source) => ({ source, kind: "image" as const }))
-  ).catch(() => {});
+  setTimeout(() => {
+    void preloadCachedMedia(
+      criticalImages.filter(Boolean).map((source) => ({ source, kind: "image" as const }))
+    ).catch(() => {});
+  }, 1200);
 
   logInfo("app.launch", "车车英语乐园 launched", { cloudReady });
 });

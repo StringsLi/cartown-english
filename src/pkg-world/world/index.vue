@@ -341,39 +341,6 @@ function dailyCountrySelection(countries: TopicWord[], dateKey: string, count: n
   min-width: 0;
 }
 
-.country-view-toggle {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  flex: 0 0 auto;
-  padding: 4rpx;
-  border: 1rpx solid #cfd9d8;
-  border-radius: 30rpx;
-  background: #edf3f2;
-}
-
-.country-view-toggle__button {
-  min-width: $touch-min;
-  min-height: $touch-min;
-  padding: 0 20rpx;
-  border: 0;
-  border-radius: $radius-pill;
-  font-size: 20rpx;
-  font-weight: 900;
-  color: $color-ink-secondary;
-  line-height: $touch-min;
-  background: transparent;
-}
-
-.country-view-toggle__button::after {
-  border: 0;
-}
-
-.country-view-toggle__button--active {
-  color: #ffffff;
-  background: #2c8098;
-  box-shadow: 0 4rpx 10rpx rgba(44, 128, 152, 0.2);
-}
-
 .country-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

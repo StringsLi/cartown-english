@@ -193,6 +193,61 @@ for (const relPath of ["src/pkg-reading/book-detail/index.vue", "src/pkg-reading
   );
 }
 
+// 12. Guard against personal-entity WeChat review trigger phrases across src/
+const bannedAuditPhrases = [
+  "电台",
+  "MUSIC RADIO",
+  "FM电台",
+  "有声书",
+  "故事陪听室",
+  "播放列表",
+  "定时停止",
+  "声音小书架",
+  "暗色陪听",
+  "阅读打卡",
+  "连续打卡"
+];
+const auditFiles = walk(srcRoot, [".vue", ".ts", ".json"]);
+for (const file of auditFiles) {
+  const rel = path.relative(root, file);
+  const content = fs.readFileSync(file, "utf8");
+  for (const phrase of bannedAuditPhrases) {
+    assert.ok(
+      !content.includes(phrase),
+      `Banned WeChat personal-entity review phrase "${phrase}" found in ${rel}`
+    );
+  }
+}
+
+// 13. Guard WXSS compatibility: no 8-digit hex colors or non-100 numeric font-weight
+const wxssStyleFiles = walk(srcRoot, [".vue", ".scss", ".css"]);
+for (const file of wxssStyleFiles) {
+  const rel = path.relative(root, file);
+  const content = fs.readFileSync(file, "utf8");
+  const hex8 = content.match(/#[0-9a-fA-F]{8}\b/);
+  assert.equal(hex8, null, `8-digit hex color "${hex8?.[0]}" found in ${rel}; use rgba() for WXSS compatibility`);
+  for (const match of content.matchAll(/font-weight\s*:\s*(\d+)/g)) {
+    const weight = Number(match[1]);
+    assert.equal(
+      weight % 100,
+      0,
+      `Non-standard numeric font-weight "${weight}" found in ${rel}; use multiples of 100`
+    );
+  }
+}
+
+// 14. Guard WeChat native button width reset & flag-only world view compliance
+const globalScss = fs.readFileSync(path.join(srcRoot, "styles", "global.scss"), "utf8");
+assert.ok(
+  globalScss.includes('button:not([size="mini"])') && globalScss.includes("width: auto"),
+  'src/styles/global.scss must reset WeChat native button:not([size="mini"]) width to auto'
+);
+const worldPage = fs.readFileSync(path.join(srcRoot, "pkg-world", "world", "index.vue"), "utf8");
+assert.ok(
+  !worldPage.includes("country-view-toggle"),
+  "src/pkg-world/world/index.vue must not expose non-standard map toggle (country-view-toggle)"
+);
+
 console.log(
-  `Design system checks passed: ${requiredScssTokens.length} SCSS tokens, ${requiredCssVars.length} CSS vars, ${pageEntries.length} routes, ${vueFiles.length} Vue components, ${storageFeedbackPages.length} StorageFeedback pages verified.`
+  `Design system checks passed: ${requiredScssTokens.length} SCSS tokens, ${requiredCssVars.length} CSS vars, ${pageEntries.length} routes, ${vueFiles.length} Vue components, ${storageFeedbackPages.length} StorageFeedback pages, ${bannedAuditPhrases.length} WeChat audit & WXSS guards verified.`
 );

@@ -30,9 +30,16 @@ export function normalizeReadAlong(value: unknown): ReadAlongContext | null {
   const bookId = typeof v.bookId === 'string' && /^book_[a-zA-Z0-9_-]+$/.test(v.bookId) ? v.bookId : undefined;
   return { key, title, sentence, sentenceCn: clean(v.sentenceCn, 300), audio, returnUrl, ...(bookId ? { bookId } : {}) };
 }
+function readCachedContexts(): unknown {
+  try {
+    return uni.getStorageSync(CACHE_KEY);
+  } catch {
+    return null;
+  }
+}
 export function getReadAlongContext(id: string): ReadAlongContext | null {
   if (!/^[a-zA-Z0-9:_-]{1,96}$/.test(id)) return null;
-  const stored: unknown = uni.getStorageSync(CACHE_KEY);
+  const stored: unknown = readCachedContexts();
   if (!Array.isArray(stored)) return null;
   return stored.map(normalizeReadAlong).find(c => c?.key === id) || null;
 }
@@ -41,7 +48,7 @@ export function openReadAlong(context: ReadAlongContext): void {
   if (!valid) { uni.showToast({ title: '这段跟读还没准备好，请重新打开学习页', icon: 'none' }); return; }
   // Source identity also includes the spoken text; changing a card never changes an active recording.
   const key = valid.key.slice(0, 75) + ':' + phraseHash(valid.sentence);
-  const stored: unknown = uni.getStorageSync(CACHE_KEY);
+  const stored: unknown = readCachedContexts();
   const previous = Array.isArray(stored) ? stored.map(normalizeReadAlong).filter((c): c is ReadAlongContext => !!c && c.key !== key) : [];
   try { uni.setStorageSync(CACHE_KEY, [{ ...valid, key }, ...previous].slice(0, MAX_CONTEXTS)); }
   catch { uni.showToast({ title: '跟读准备未保存，请检查本机存储后重试', icon: 'none' }); return; }
